@@ -1,26 +1,263 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Palette "Crepuscolo gommoso" (PROJECT.md §7) */
+  --bg-deep: #1e1236;
+  --bg-mid: #3b2468;
+  --bg-glow: #8a4f9e;
+  --candy-pink: #ff8fc7;
+  --candy-lilac: #c9a7ff;
+  --candy-peach: #ffc8a8;
+  --strawberry: #ff4d6d;
+  --moon: #c9d3ea;
+  --cream: #fff3f8;
+  --glass-bg: rgba(255, 255, 255, 0.12);
+  --glass-surface: rgba(30, 18, 54, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.25);
+
+  /* Forme e spaziature */
+  --radius-card: 28px;
+  --radius-thumb: 22px;
+  --grid-gap: 14px;
+
+  /* Movimento elastico */
+  --ease-jelly: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --page-transition: 200ms;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-deep: var(--bg-deep);
+  --color-bg-mid: var(--bg-mid);
+  --color-bg-glow: var(--bg-glow);
+  --color-candy-pink: var(--candy-pink);
+  --color-candy-lilac: var(--candy-lilac);
+  --color-candy-peach: var(--candy-peach);
+  --color-strawberry: var(--strawberry);
+  --color-moon: var(--moon);
+  --color-cream: var(--cream);
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  background-color: var(--bg-deep);
+  background-image: linear-gradient(
+    180deg,
+    var(--bg-deep) 0%,
+    var(--bg-mid) 58%,
+    var(--bg-glow) 100%
+  );
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+}
+
+/* Focus visibile e morbido per accessibilità AA */
+:focus-visible {
+  outline: 3px solid var(--candy-pink);
+  outline-offset: 3px;
+}
+
+/* Superficie in vetro smerigliato stile iOS */
+.glass-panel {
+  background: linear-gradient(
+    160deg,
+    var(--glass-bg) 0%,
+    var(--glass-surface) 100%
+  );
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 36px -10px rgba(14, 7, 26, 0.55);
+}
+
+/* Bottone di gelatina (GelButton) */
+.gel-button {
+  background: linear-gradient(135deg, var(--candy-pink) 0%, var(--candy-lilac) 100%);
+  color: var(--bg-deep);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(30, 18, 54, 0.16),
+    0 8px 22px -4px rgba(255, 143, 199, 0.42),
+    0 2px 6px rgba(30, 18, 54, 0.32);
+  transition:
+    transform 240ms var(--ease-jelly),
+    box-shadow 220ms ease,
+    filter 180ms ease;
+}
+
+.gel-button:hover {
+  transform: scale(1.03);
+  filter: brightness(1.04);
+}
+
+.gel-button:active {
+  transform: scale(0.96);
+}
+
+.gel-button-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(30, 18, 54, 0.58) 100%
+  );
+  color: var(--cream);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -6px rgba(14, 7, 26, 0.5);
+  transition:
+    transform 240ms var(--ease-jelly),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.gel-button-glass:hover {
+  transform: scale(1.03);
+  border-color: rgba(255, 143, 199, 0.55);
+}
+
+.gel-button-glass:active {
+  transform: scale(0.96);
+}
+
+/* Interazione elastica per card */
+.jelly-card {
+  border-radius: var(--radius-card);
+  transition:
+    transform 280ms var(--ease-jelly),
+    border-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.jelly-card:hover {
+  transform: scale(1.02);
+  border-color: rgba(255, 143, 199, 0.48);
+}
+
+.jelly-card:active {
+  transform: scale(0.98);
+}
+
+/* Transizione morbida di pagina (200ms) */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn var(--page-transition) ease-out both;
+}
+
+/* Stelline sottili nel cielo crepuscolare */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.star-twinkle {
+  animation: twinkle 4.8s ease-in-out infinite;
+}
+
+/* Animazione cuore "pop" + esplosione di 6 mini cuori/fragole in puro CSS */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.32);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.heart-pop {
+  animation: heartPop 440ms var(--ease-jelly);
+}
+
+@keyframes burstParticle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-28px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-38px) scale(0.5);
+  }
+}
+
+.heart-burst-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  animation: burstParticle 620ms var(--ease-jelly) forwards;
+}
+
+/* Rispetto rigoroso di prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .gel-button:hover,
+  .gel-button:active,
+  .gel-button-glass:hover,
+  .gel-button-glass:active,
+  .jelly-card:hover,
+  .jelly-card:active {
+    transform: none !important;
+  }
+
+  .heart-burst-particle {
+    display: none !important;
+  }
 }
