@@ -3,25 +3,28 @@ import Image from "next/image";
 import { GelButton } from "@/components/GelButton";
 import { MoonIcon, SparkleIcon, StrawberryIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
-import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
-import { SITE_CONFIG } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
-  title: "Chi sono",
-  description: SITE_CONFIG.aboutDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: "Chi sono",
+    description: `Due parole su chi disegna dietro ${settings.siteTitle}: Krita, colori crepuscolari e illustrazioni fatte con calma.`,
+  };
+}
 
-export default function ChiSonoPage() {
-  const paragraphs = MOCK_SITE_SETTINGS.aboutText
+export default async function ChiSonoPage() {
+  const settings = await getSiteSettings();
+  const paragraphs = settings.aboutText
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
 
   return (
-    <PageShell>
+    <PageShell siteTitle={settings.siteTitle}>
       <div className="max-w-4xl mx-auto">
         <article className="glass-panel rounded-[28px] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-9 items-center">
-          {MOCK_SITE_SETTINGS.aboutImageUrl && (
+          {settings.aboutImageUrl && (
             <div className="md:col-span-5">
               <div
                 className="overflow-hidden border border-white/25 shadow-xl mx-auto max-w-[320px]"
@@ -31,8 +34,8 @@ export default function ChiSonoPage() {
                 }}
               >
                 <Image
-                  src={MOCK_SITE_SETTINGS.aboutImageUrl}
-                  alt="Illustrazione autoritratto simbolico con falce di luna e fragola nel cielo crepuscolare"
+                  src={settings.aboutImageUrl}
+                  alt={`Immagine della sezione Chi sono di ${settings.siteTitle}`}
                   width={720}
                   height={720}
                   unoptimized
@@ -45,7 +48,7 @@ export default function ChiSonoPage() {
 
           <div
             className={`${
-              MOCK_SITE_SETTINGS.aboutImageUrl ? "md:col-span-7" : "md:col-span-12"
+              settings.aboutImageUrl ? "md:col-span-7" : "md:col-span-12"
             } flex flex-col gap-4`}
           >
             <div className="inline-flex items-center gap-2 self-start rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold bg-bg-deep/60 text-candy-pink border border-white/20">

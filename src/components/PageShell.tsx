@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SITE_CONFIG } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import { GlassNav, SITE_CONTAINER_CLASS } from "./GlassNav";
 import { BatIcon, SparkleIcon, StrawberryIcon } from "./Icons";
 
@@ -14,7 +14,15 @@ const STARS = [
   { top: "81%", left: "89%", size: "w-3 h-3", delay: "2.7s" },
 ] as const;
 
-export function PageShell({ children }: { children: ReactNode }) {
+export async function PageShell({
+  children,
+  siteTitle,
+}: {
+  children: ReactNode;
+  siteTitle?: string;
+}) {
+  const resolvedTitle = siteTitle ?? (await getSiteSettings()).siteTitle;
+
   return (
     <div className="relative flex-1 flex flex-col min-h-dvh">
       {/* Link accessibile per saltare direttamente al contenuto */}
@@ -51,7 +59,7 @@ export function PageShell({ children }: { children: ReactNode }) {
         </span>
       </div>
 
-      <GlassNav />
+      <GlassNav siteTitle={resolvedTitle} />
 
       <main
         id="main-content"
@@ -72,7 +80,7 @@ export function PageShell({ children }: { children: ReactNode }) {
         >
           <span className="inline-flex items-center gap-2 font-display font-medium">
             <StrawberryIcon className="w-4 h-4 shrink-0" />
-            <span>{SITE_CONFIG.name}</span>
+            <span>{resolvedTitle}</span>
           </span>
           <span className="text-cream/90 text-xs sm:text-sm">
             Disegnato a mano con Krita, un livello alla volta ✨

@@ -18,8 +18,14 @@ import {
   setAdminSessionCookie,
   verifyAdminPassword,
 } from "@/lib/auth";
-import { isValidUuid, validateArtworkBlobUrl } from "@/lib/blob-validation";
+import {
+  isManagedBlobUrl,
+  isValidUuid,
+  validateArtworkBlobUrl,
+  validateSiteAboutBlobUrl,
+} from "@/lib/blob-validation";
 import { getSql } from "@/lib/db";
+import { SITE_SETTINGS_CACHE_TAG } from "@/lib/site-settings";
 import {
   checkLoginRateLimit,
   clearLoginAttempts,
@@ -420,5 +426,105 @@ export async function deleteArtworkAction(id: string): Promise<ActionResult> {
       ok: false,
       error: "Impossibile eliminare l'opera in questo momento. Riprova.",
     };
+  }
+}
+
+export interface UpdateSiteSettingsInput {
+  siteTitle: string;
+  tagline: string;
+  aboutText: string;
+  aboutImageAction: "keep" | "replace" | "remove";
+  newAboutImageUrl?: string;
+}
+
+export async function updateSiteSettingsAction(
+  input: UpdateSiteSettingsInput
+): Promise<ActionResult & { aboutImageUrl?: string | null }> {
+  try {
+    await requireAdminSession();
+  } catch {
+    return { ok: false, error: "Sessione scaduta: accedi di nuovo." };
+  }
+
+  let validatedNewUrl: string | null = null;
+
+  try {
+    const siteTitle = input.siteTitle.trim().slice(0, 80);
+    if (!siteTitle) {
+      return { ok: false, error: "Il titolo del sito non può essere vuoto." };
+    }
+
+    const tagline = input.tagline.trim().slice(0, 240);
+    if (!tagline) {
+      return { ok: false, error: "Il sottotitolo non può essere vuoto." };
+    }
+
+    const aboutText = input.aboutText.trim().slice(0, 4000);
+    if (!aboutText) {
+      return { ok: false, error: "Il testo 'Chi sono' non può essere vuoto." };
+    }
+
+    if (input.aboutImageAction === "replace") {
+      if (!input.newAboutImageUrl) {
+        return {
+          ok: false,
+          error: "Immagine 'Chi sono' mancante dopo il caricamento.",
+        };
+      }
+      validatedNewUrl = validateSiteAboutBlobUrl(input.newAboutImageUrl);
+    }
+
+    const sql = getSql();
+    const currentRows = (await sql`
+      SELECT about_image_url
+      FROM site_settings
+      WHERE id = 1
+      LIMIT 1
+    `) as Array<{ about_image_url: string | null }>;
+
+    const previousUrl = currentRows[0]?.about_image_url ?? null;
+
+    let nextImageUrl: string | null = previousUrl;
+    if (input.aboutImageAction === "remove") {
+      nextImageUrl = null;
+    } else if (input.aboutImageAction === "replace") {
+      nextImageUrl = validatedNewUrl;
+    }
+
+    await sql`
+      INSERT INTO site_settings (
+        id, site_title, tagline, about_text, about_image_url, updated_at
+      )
+      VALUES (1, ${siteTitle}, ${tagline}, ${aboutText}, ${nextImageUrl}, NOW())
+      ON CONFLICT (id) DO UPDATE SET
+        site_title = EXCLUDED.site_title,
+        tagline = EXCLUDED.tagline,
+        about_text = EXCLUDED.about_text,
+        about_image_url = EXCLUDED.about_image_url,
+        updated_at = NOW()
+    `;
+
+    if (
+      (input.aboutImageAction === "remove" ||
+        input.aboutImageAction === "replace") &&
+      previousUrl &&
+      previousUrl !== nextImageUrl &&
+      isManagedBlobUrl(previousUrl)
+    ) {
+      await cleanupBlobsSafely([previousUrl]);
+    }
+
+    updateTag(SITE_SETTINGS_CACHE_TAG);
+
+    return { ok: true, aboutImageUrl: nextImageUrl };
+  } catch (error) {
+    if (validatedNewUrl) {
+      await cleanupBlobsSafely([validatedNewUrl]);
+    }
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Impossibile salvare le impostazioni del sito.";
+    return { ok: false, error: message };
   }
 }

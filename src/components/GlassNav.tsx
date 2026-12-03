@@ -47,7 +47,11 @@ function MobileNavLinksFallback() {
   );
 }
 
-export function GlassNav() {
+export function GlassNav({
+  siteTitle = SITE_CONFIG.name,
+}: {
+  siteTitle?: string;
+}) {
   return (
     <>
       {/* Desktop: barra a pillola centrata nella stessa gabbia di griglia e footer */}
@@ -66,7 +70,7 @@ export function GlassNav() {
               <MoonIcon className="w-4 h-4" />
             </span>
             <span className="font-display font-semibold tracking-wide text-base">
-              {SITE_CONFIG.name}
+              {siteTitle}
             </span>
           </Link>
 
@@ -90,7 +94,7 @@ export function GlassNav() {
             <MoonIcon className="w-4 h-4" />
           </span>
           <span className="font-display font-semibold text-lg tracking-wide">
-            {SITE_CONFIG.name}
+            {siteTitle}
           </span>
           <StrawberryIcon className="w-4 h-4" />
         </Link>

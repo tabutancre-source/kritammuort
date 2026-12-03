@@ -16,13 +16,19 @@ const UUID_V4_OR_V7_REGEX =
 const UPLOAD_PATHNAME_REGEX =
   /^artworks\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(?:(thumb|display)\.(webp|jpg)|(og)\.jpg)$/i;
 
+const SITE_ABOUT_PATHNAME_REGEX =
+  /^site\/about-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(webp|jpg)$/i;
+
 export function isValidUuid(value: string): boolean {
   return UUID_V4_OR_V7_REGEX.test(value);
 }
 
 export function isValidBlobUploadPathname(pathname: string): boolean {
   const normalized = pathname.replace(/^\/+/, "");
-  return UPLOAD_PATHNAME_REGEX.test(normalized);
+  return (
+    UPLOAD_PATHNAME_REGEX.test(normalized) ||
+    SITE_ABOUT_PATHNAME_REGEX.test(normalized)
+  );
 }
 
 /**
@@ -91,4 +97,42 @@ export function validateArtworkBlobUrl(
   }
 
   return parsed.toString();
+}
+
+export function validateSiteAboutBlobUrl(rawUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("URL immagine 'Chi sono' non valido.");
+  }
+
+  if (parsed.protocol !== "https:") {
+    throw new Error("L'immagine 'Chi sono' deve usare HTTPS.");
+  }
+
+  const expectedHost = getExpectedBlobHost();
+  if (parsed.hostname.toLowerCase() !== expectedHost) {
+    throw new Error(
+      "L'immagine 'Chi sono' non appartiene allo store Blob autorizzato."
+    );
+  }
+
+  const normalizedPath = parsed.pathname.replace(/^\/+/, "");
+  if (!SITE_ABOUT_PATHNAME_REGEX.test(normalizedPath)) {
+    throw new Error("Percorso Blob non valido per l'immagine 'Chi sono'.");
+  }
+
+  return parsed.toString();
+}
+
+export function isManagedBlobUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    return parsed.hostname.toLowerCase() === getExpectedBlobHost();
+  } catch {
+    return false;
+  }
 }

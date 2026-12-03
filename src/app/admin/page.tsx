@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { getAllArtworksForAdmin } from "@/lib/artworks";
 import { requireAdminPageSession } from "@/lib/auth";
+import { getSiteSettingsForAdmin } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Gestione opere",
@@ -14,8 +15,11 @@ export const metadata: Metadata = {
 
 async function AdminDashboardLoader() {
   await requireAdminPageSession();
-  const artworks = await getAllArtworksForAdmin();
-  return <AdminDashboard artworks={artworks} />;
+  const [artworks, siteSettings] = await Promise.all([
+    getAllArtworksForAdmin(),
+    getSiteSettingsForAdmin(),
+  ]);
+  return <AdminDashboard artworks={artworks} siteSettings={siteSettings} />;
 }
 
 export default function AdminPage() {

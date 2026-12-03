@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -19,31 +20,36 @@ const nunito = Nunito({
 
 const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: SITE_CONFIG.fullTitle,
-    template: `%s · ${SITE_CONFIG.name}`,
-  },
-  description: SITE_CONFIG.description,
-  robots: allowIndexing
-    ? { index: true, follow: true }
-    : {
-        index: false,
-        follow: false,
-        googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const fullTitle = `${settings.siteTitle} — ${SITE_CONFIG.category}`;
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: fullTitle,
+      template: `%s · ${settings.siteTitle}`,
+    },
+    description: settings.tagline || SITE_CONFIG.description,
+    robots: allowIndexing
+      ? { index: true, follow: true }
+      : {
           index: false,
           follow: false,
+          googleBot: {
+            index: false,
+            follow: false,
+          },
         },
-      },
-  openGraph: {
-    type: "website",
-    locale: "it_IT",
-    siteName: SITE_CONFIG.name,
-    title: SITE_CONFIG.fullTitle,
-    description: SITE_CONFIG.description,
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "it_IT",
+      siteName: settings.siteTitle,
+      title: fullTitle,
+      description: settings.tagline || SITE_CONFIG.description,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#1E1236",

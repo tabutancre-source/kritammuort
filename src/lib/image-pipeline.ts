@@ -357,3 +357,60 @@ export async function processArtworkImageInBrowser(
     thumbCanvas.height = 0;
   }
 }
+
+export const ABOUT_MAX_SIDE = 1200;
+
+/**
+ * Ottimizza nel browser l'immagine opzionale per la pagina "Chi sono"
+ * (max ~1200 px sul lato lungo, WebP con fallback JPEG).
+ */
+export async function processAboutImageInBrowser(
+  file: File
+): Promise<ProcessedVariant> {
+  validateInputImageFile(file);
+
+  const bitmap = await decodeWithExifOrientation(file);
+  const originalWidth = bitmap.width;
+  const originalHeight = bitmap.height;
+
+  const canvas = document.createElement("canvas");
+  try {
+    if (originalWidth <= 0 || originalHeight <= 0) {
+      throw new Error("Non riesco a leggere le dimensioni di questa immagine.");
+    }
+
+    const totalPixels = originalWidth * originalHeight;
+    if (totalPixels > MAX_INPUT_PIXELS) {
+      const mp = (totalPixels / 1_000_000).toFixed(1);
+      throw new Error(
+        `Questa immagine è molto grande (${mp} megapixel, limite ${MAX_INPUT_MEGAPIXELS} MP).`
+      );
+    }
+
+    const targetSize = computeContainedSize(
+      originalWidth,
+      originalHeight,
+      ABOUT_MAX_SIDE
+    );
+    canvas.width = targetSize.width;
+    canvas.height = targetSize.height;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Il browser non supporta la preparazione delle immagini.");
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, targetSize.width, targetSize.height);
+  } finally {
+    bitmap.close();
+  }
+
+  try {
+    return await encodeWebpWithJpegFallback(canvas);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}

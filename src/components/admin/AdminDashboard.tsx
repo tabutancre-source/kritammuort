@@ -4,12 +4,20 @@ import Link from "next/link";
 import { useState } from "react";
 import { logoutAdminAction } from "@/app/admin/actions";
 import { MoonIcon, SparkleIcon, StrawberryIcon } from "@/components/Icons";
-import type { Artwork } from "@/lib/artwork-types";
+import type { Artwork, SiteSettings } from "@/lib/artwork-types";
 import { ArtworkRow } from "./ArtworkRow";
 import { NewArtworkForm } from "./NewArtworkForm";
+import { SiteSettingsForm } from "./SiteSettingsForm";
 
-export function AdminDashboard({ artworks }: { artworks: Artwork[] }) {
+export function AdminDashboard({
+  artworks,
+  siteSettings,
+}: {
+  artworks: Artwork[];
+  siteSettings: SiteSettings;
+}) {
   const [showNewForm, setShowNewForm] = useState(artworks.length === 0);
+  const [showSettingsForm, setShowSettingsForm] = useState(false);
 
   const publishedCount = artworks.filter((a) => a.status === "published").length;
   const draftCount = artworks.length - publishedCount;
@@ -44,6 +52,16 @@ export function AdminDashboard({ artworks }: { artworks: Artwork[] }) {
             <span>{showNewForm ? "Nascondi modulo" : "Nuova opera"}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setShowSettingsForm((prev) => !prev)}
+            className="gel-button-glass min-h-[44px] inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold cursor-pointer"
+          >
+            <span>
+              {showSettingsForm ? "Chiudi Chi sono" : "Identità e Chi sono"}
+            </span>
+          </button>
+
           <Link
             href="/"
             className="gel-button-glass min-h-[44px] inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold"
@@ -62,6 +80,9 @@ export function AdminDashboard({ artworks }: { artworks: Artwork[] }) {
           </form>
         </div>
       </header>
+
+      {/* Sezione Identità e Chi sono */}
+      {showSettingsForm && <SiteSettingsForm initialSettings={siteSettings} />}
 
       {/* Modulo caricamento nuova opera */}
       {showNewForm && (

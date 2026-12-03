@@ -14,7 +14,7 @@ import {
   PLACEHOLDER_ARTWORK_SLUG,
 } from "@/lib/artworks";
 import { getHeartCounts } from "@/lib/hearts";
-import { SITE_CONFIG } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 
 interface OperaPageProps {
   params: Promise<{ slug: string }>;
@@ -42,7 +42,10 @@ export async function generateMetadata({
     };
   }
 
-  const data = await getPublishedArtworkWithNeighbors(slug);
+  const [data, settings] = await Promise.all([
+    getPublishedArtworkWithNeighbors(slug),
+    getSiteSettings(),
+  ]);
 
   if (!data) {
     return {
@@ -53,7 +56,7 @@ export async function generateMetadata({
   const { artwork } = data;
   const description =
     artwork.description ??
-    SITE_CONFIG.artworkFallbackDescription(artwork.title);
+    `Illustrazione digitale "${artwork.title}" dalla galleria ${settings.siteTitle}.`;
   const ogImageUrl = artwork.ogUrl || "/opengraph-image";
 
   return {
@@ -64,7 +67,7 @@ export async function generateMetadata({
       description,
       type: "article",
       locale: "it_IT",
-      siteName: SITE_CONFIG.name,
+      siteName: settings.siteTitle,
       url: `/opera/${artwork.slug}`,
       images: [
         {
@@ -90,9 +93,10 @@ export default async function OperaPage({ params }: OperaPageProps) {
     notFound();
   }
 
-  const [data, heartCounts] = await Promise.all([
+  const [data, heartCounts, settings] = await Promise.all([
     getPublishedArtworkWithNeighbors(slug),
     getHeartCounts(),
+    getSiteSettings(),
   ]);
 
   if (!data) {
@@ -103,7 +107,7 @@ export default async function OperaPage({ params }: OperaPageProps) {
   const formattedDate = formatItalianDate(artwork.madeOn);
 
   return (
-    <PageShell>
+    <PageShell siteTitle={settings.siteTitle}>
       <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-6">
         <div>
           <Link
