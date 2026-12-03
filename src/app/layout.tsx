@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -63,6 +64,7 @@ export default function RootLayout({
     >
       <body className="min-h-dvh flex flex-col selection:bg-candy-pink selection:text-bg-deep">
         {children}
+        <Analytics />
       </body>
     </html>
   );
