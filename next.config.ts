@@ -17,9 +17,20 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    const adminNoIndexHeader = {
+      source: "/admin/:path*",
+      headers: [
+        {
+          key: "X-Robots-Tag",
+          value: "noindex, nofollow",
+        },
+      ],
+    };
+
     if (allowIndexing) {
-      return [];
+      return [adminNoIndexHeader];
     }
+
     return [
       {
         source: "/:path*",
