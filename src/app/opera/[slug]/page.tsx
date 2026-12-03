@@ -1,0 +1,151 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArtworkStage } from "@/components/ArtworkStage";
+import { HeartButton } from "@/components/HeartButton";
+import { ArrowLeftIcon, SparkleIcon } from "@/components/Icons";
+import { PageShell } from "@/components/PageShell";
+import { ShareButton } from "@/components/ShareButton";
+import {
+  formatItalianDate,
+  getArtworkWithNeighbors,
+  getPublishedArtworks,
+} from "@/lib/mock-artworks";
+
+interface OperaPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return getPublishedArtworks().map((artwork) => ({
+    slug: artwork.slug,
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: OperaPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const data = getArtworkWithNeighbors(slug);
+
+  if (!data) {
+    return {
+      title: "Opera non trovata",
+    };
+  }
+
+  const { artwork } = data;
+  const description =
+    artwork.description ??
+    `Illustrazione digitale "${artwork.title}" dalla galleria Nuvole di Fragola.`;
+
+  return {
+    title: artwork.title,
+    description,
+    openGraph: {
+      title: artwork.title,
+      description,
+      type: "article",
+      locale: "it_IT",
+      url: `/opera/${artwork.slug}`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: artwork.title,
+      description,
+    },
+  };
+}
+
+export default async function OperaPage({ params }: OperaPageProps) {
+  const { slug } = await params;
+  const data = getArtworkWithNeighbors(slug);
+
+  if (!data) {
+    notFound();
+  }
+
+  const { artwork, prev, next, index, total } = data;
+  const formattedDate = formatItalianDate(artwork.madeOn);
+
+  return (
+    <PageShell>
+      <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-6">
+        <div>
+          <Link
+            href="/"
+            className="gel-button-glass inline-flex items-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-sm font-semibold"
+          >
+            <ArrowLeftIcon className="w-4 h-4 text-candy-pink" />
+            <span>Torna alla galleria</span>
+          </Link>
+        </div>
+
+        <ArtworkStage
+          artwork={artwork}
+          prev={prev}
+          next={next}
+          index={index}
+          total={total}
+        />
+
+        <section
+          aria-labelledby="artwork-title"
+          className="glass-panel rounded-[28px] p-5 sm:p-7 flex flex-col gap-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-1.5">
+              <h1
+                id="artwork-title"
+                className="font-display font-bold text-2xl sm:text-4xl text-cream"
+              >
+                {artwork.title}
+              </h1>
+              {formattedDate && (
+                <p className="text-sm text-moon">
+                  Disegnato il {formattedDate}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <HeartButton
+                artworkId={artwork.id}
+                artworkTitle={artwork.title}
+                initialCount={artwork.heartCount}
+              />
+              <ShareButton
+                title={artwork.title}
+                text={artwork.description}
+                slugPath={`/opera/${artwork.slug}`}
+              />
+            </div>
+          </div>
+
+          {artwork.description && (
+            <p className="text-cream/95 text-base sm:text-lg leading-relaxed max-w-2xl">
+              {artwork.description}
+            </p>
+          )}
+
+          {artwork.tags.length > 0 && (
+            <ul
+              aria-label="Parole chiave dell'opera"
+              className="flex flex-wrap items-center gap-2 pt-1"
+            >
+              {artwork.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold bg-bg-deep/65 text-candy-lilac border border-white/15"
+                >
+                  <SparkleIcon className="w-3 h-3 text-candy-pink" />
+                  <span>#{tag}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </PageShell>
+  );
+}
