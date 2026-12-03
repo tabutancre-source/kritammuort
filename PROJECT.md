@@ -2,7 +2,7 @@
 
 > **Memoria condivisa del progetto.** Ogni sessione (chat o run in Antigravity) INIZIA leggendo questo file e FINISCE aggiornando le sezioni "Stato" e "Registro decisioni". Se la richiesta di una sessione è in conflitto con questo file, fermati e chiedi.
 
-Ultimo aggiornamento: 2026-12-03 · Fase: SETUP/PLAN del Modulo 1
+Ultimo aggiornamento: 2026-12-03 · Fase: BUILD del Modulo 1 (S01 e S02 chiuse, S03 pronta)
 
 ---
 
@@ -27,7 +27,7 @@ Un sito leggero e bellissimo dove un'artista digitale (disegna con Krita) mostra
 ### M1 — Galleria (IN)
 - Galleria pubblica a griglia + pagina singola opera (immagine grande, navigazione swipe/frecce).
 - Link condivisibile per ogni opera, con anteprima social (Open Graph).
-- Cuori anonimi: 1 per visitatore per opera, si può togliere (toggle).
+- Cuori anonimi **reali**: partono da zero, 1 per visitatore per opera, si possono togliere (toggle). Vedi §7, "Il cielo di stelline".
 - Pulsante "condividi" (Web Share API, fallback "copia link").
 - Pagina "Chi sono" (testo + immagine opzionale).
 - Area `/admin` protetta da password: caricamento PNG/JPG (anche multiplo), titolo, descrizione, tag, data dell'opera, testo alternativo, bozza/pubblicata, riordino, eliminazione; modifica di titolo del sito, sottotitolo e testo "Chi sono".
@@ -46,9 +46,9 @@ Commenti, account visitatori, GIF/video, diario, pacchetto AI, multi-lingua, ana
 
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS**.
 - **Vercel** per hosting, deploy da Git (GitHub).
-- **Vercel Blob** per le immagini (solo versioni ottimizzate, vedi §5).
-- **Postgres dal Marketplace Vercel** per metadati e cuori. Provider da scegliere in S02 dopo aver verificato i limiti gratuiti correnti (attenzione: un provider si chiama "Neon", nome omonimo del modello Gemini 4 Neon, ma sono cose diverse).
-- **Auth admin:** password unica in variabile d'ambiente `ADMIN_PASSWORD` + cookie di sessione `httpOnly`, con limite ai tentativi. Recupero: il committente cambia la variabile su Vercel.
+- **Vercel Blob** (store pubblico) per le immagini, solo versioni ottimizzate (vedi §5). Upload **direttamente dal browser** (`upload()` + `handleUpload()` di `@vercel/blob/client`), con autenticazione sul server prima di emettere il token.
+- **Neon Postgres** (dal Marketplace Vercel, piano Free) per metadati e cuori. Scelto al posto di Supabase perché il piano gratuito di Supabase mette in pausa i progetti inattivi, scomodo per un sito a basso traffico. Attenzione: il database "Neon" non c'entra con il modello Gemini 4 Neon. Query parametrizzate; un ORM solo se riduce chiaramente il rischio (decisione nel PLAN di S03).
+- **Auth admin:** password unica in variabile d'ambiente `ADMIN_PASSWORD` + cookie di sessione `httpOnly`, con limite ai tentativi. Recupero: il committente cambia la variabile su Vercel. Cookie firmato con `SESSION_SECRET`; la sessione va ricontrollata **dentro ogni** azione server e route admin, non solo in un filtro iniziale.
 - **Font:** via `next/font` (self-hosted).
 - **Regola:** nessuna libreria extra senza una riga di motivazione nel Registro decisioni. Preferire soluzioni noiose e standard.
 - **Segreti:** mai nel repo. `.env.local` in `.gitignore`, `.env.example` versionato.
@@ -57,10 +57,12 @@ Commenti, account visitatori, GIF/video, diario, pacchetto AI, multi-lingua, ana
 
 - **Vercel Hobby = solo uso personale e non commerciale.** Se lei venderà stampe o prenderà commissioni dal sito, serve il piano Pro.
 - **Vercel Blob su Hobby:** gratuito entro soglie; superate, non si paga ma Blob diventa inaccessibile per 30 giorni (le immagini smettono di essere servite). Soglie indicative: ~1 GB di storage, ~10 GB di trasferimento al mese. **Verificare nella dashboard.**
+- **Neon Free:** piano permanente, 1 GB di storage per progetto, 100 CU-ore di calcolo al mese, calcolo sospeso dopo 5 minuti di inattività (la prima richiesta dopo una pausa è più lenta). Oltre 1 GB le scritture falliscono, senza addebiti. (Verificato il 2026-12-03.)
+- **Funzioni Vercel:** il corpo di una richiesta non può superare 4.5 MB, quindi gli upload vanno dal browser direttamente a Blob. (Verificato il 2026-12-03.)
 
 **Conseguenze di progetto:**
 1. Ridimensionamento **nel browser** prima dell'upload.
-2. Due versioni per opera: `thumb` (~600 px sul lato lungo) e `display` (~2000 px), in WebP o JPEG (qualità ~82, indicativa).
+2. Tre versioni per opera: `thumb` (~600 px sul lato lungo), `display` (~2000 px), entrambe WebP (JPEG come ripiego, qualità ~82, indicativa), e `og` (JPEG 1200×630 per le anteprime social, più sicuro del WebP).
 3. Gli **originali non vengono caricati**: restano sul PC di lei (file `.kra` e PNG).
 4. Indicatore spazio in admin con avviso al 70% e al 90%.
 5. **Nessuna dipendenza** dall'ottimizzazione immagini di Vercel (ha limiti propri): usare `<img>` o `next/image` con `unoptimized`.
@@ -74,8 +76,8 @@ Artwork
   tags: string[]
   madeOn?: data in cui l'ha disegnata
   status: 'draft' | 'published'
-  thumbUrl, displayUrl, width, height
-  sortOrder (int), heartCount (int)
+  thumbUrl, displayUrl, ogUrl, width, height
+  sortOrder (int)     // i cuori NON stanno qui: il conteggio si ricava dalla tabella Heart
   createdAt, updatedAt
 
 Heart
@@ -122,6 +124,25 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 **Voce dei testi:** italiano, calda, seconda persona, emoji con parsimonia. Esempio di stato vuoto: "Ancora nessun disegno qui… il primo arriva presto 🍓".
 **Accessibilità:** contrasto testo AA, focus visibile, `alt` obbligatorio per ogni opera, bersagli touch ≥ 44px.
 
+**Regole di contrasto (calcolate sui token, AA testo piccolo = 4.5:1):**
+- `--cream` va bene ovunque (min. 5.26:1, anche sulla fascia più chiara del gradiente).
+- `--moon` va bene su `--bg-deep` e `--bg-mid` (≥ 8.5:1); su `--bg-glow` è 3.79:1 → **non** per testo piccolo.
+- `--candy-pink` / `--candy-lilac` come testo: solo su `--bg-deep` / `--bg-mid`; su `--bg-glow` sono ~2.7:1 → vietati.
+- Bottoni pastello (pink/lilac): testo `--bg-deep` (≥ 8.3:1).
+- Bottoni `--strawberry`: testo `--bg-deep` (5.47:1). **Mai `--cream` su fragola (2.97:1).**
+
+### Il cielo di stelline (cuori che si sentono veri)
+
+**Obiettivo:** far *percepire* che i cuori sono di persone vere, **senza mai scriverlo** e senza account.
+1. Ogni cuore accende **una stellina** in una piccola striscia di cielo sotto l'opera. Posizioni deterministiche (lo stesso cielo per tutti), tre dimensioni, colori pastello (pink/lilac/peach), brillio lento. Max ~40 stelline disegnate; oltre, il cielo si fa più fitto e compare il numero.
+2. La **tua** stellina è color fragola, con un alone morbido, e resta accesa dopo il ricaricamento.
+3. Il conteggio **parte da zero**. Nelle card si mostra solo se > 0 (a zero: cuore vuoto, nessun numero). Mai numeri inventati, mai un "minimo" artificiale.
+4. Microtesto con tempo umano e vero nella pagina opera: "ultimo cuore: poco fa / stamattina / ieri sera / stanotte 🌙 / 3 giorni fa". Nessuna frase tipo "cuori veri".
+5. **Dal vivo:** a scheda visibile, ogni ~30 s si aggiornano i conteggi delle opere in vista. Se salgono, si accende una nuova stellina e il numero fa un piccolo "tick". Stop dopo ~5 minuti di inattività o a scheda nascosta. Con `prefers-reduced-motion`: niente brillio né tick.
+6. **Per lei** (S05): in admin un saluto come "Dall'ultima volta: 7 nuovi cuori 🍓" e un segno "nuovi" sulle opere.
+
+**Anti-abuso:** un cuore per visitatore per opera (toggle), `visitorHash` come in §6, limite di frequenza per IP. Imperfetto ma accettato.
+
 ## 8. Processo di lavoro
 
 ### Due livelli, stesso ciclo: SETUP/PLAN → BUILD → DEPLOY
@@ -155,27 +176,38 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 - PROJECT.md aggiornato.
 
 ### Piano sessioni M1
-| # | Obiettivo |
-|---|---|
-| S01 | Scheletro + design system + primo deploy (dati finti) |
-| S02 | Database + Blob + login admin |
-| S03 | Upload e gestione opere in admin |
-| S04 | Galleria pubblica reale + pagina opera + condivisione |
-| S05 | Cuori + "Chi sono" + impostazioni sito |
-| S06 | Rifinitura, dominio, guida di una pagina per lei (handover) |
+| # | Obiettivo | Stato |
+|---|---|---|
+| S01 | Scheletro + design system + dati finti | Chiusa (online, PSI mobile 99/100/100/100) |
+| S02 | Debug, rifinitura, noindex, performance, `DEPLOY.md` | Chiusa (V2 verificata e inviata su `main`) |
+| S03 | Fondamenta (DB, Blob, login) + **primo upload** + galleria dal database | Brief pronto |
+| S04 | Gestione opere completa (modifica, riordino, upload multiplo, spazio usato) + **cuori reali / cielo di stelline** | — |
+| S05 | "Chi sono" + impostazioni sito + "novità per lei" in admin + rifinitura | — |
+| S06 | Dominio, privacy minima, azzeramento dei cuori di prova, guida per lei (handover) | — |
 
 ## 9. Stato
 
-- **Fase:** SETUP/PLAN (M1).
-- **Fatto:** visione, scope, stack proposto, design system, vincoli Vercel verificati.
-- **Prossimo:** S01.
+- **Fase:** BUILD (M1).
+- **Fatto (S01, chiusa):** scheletro Next.js, design system, 12 opere finte, pagine `/`, `/opera/[slug]`, `/chi-sono`, 404, immagine Open Graph, icona. Deploy su https://kritammuort.vercel.app/ (repo privato `tabutancre-source/kritammuort`, commit S01 `9082ce1`).
+- **Fatto (S02, chiusa):**
+  - Attivato doppio `noindex, nofollow` (`meta robots` + header `X-Robots-Tag`) controllato da `ALLOW_INDEXING` (default spento) con `/robots.txt` permissivo (`Allow: /`).
+  - Centralizzato nome segnaposto, testi e risoluzione `metadataBase` (`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL`) in `src/lib/site.ts`.
+  - Rimossi tutti i conteggi cuori inventati, marcati i dati con `isMock` in `src/lib/mock-artworks.ts`, migrata chiave `localStorage` a `kritammuort:hearts:v2` (con pulizia di `v1`).
+  - Rimosso l'hook di debug `/?empty=1` (`GalleryGrid` e `ArtCard` sono ora Server Component puri) e corretto il testo sotto la griglia in frase neutra desktop/mobile.
+  - Corretto il bug di ereditarietà Open Graph su `/opera/[slug]` (ora conserva `og:image` e `twitter:image`).
+  - Isolato `usePathname` nei soli link (`NavLinks.tsx`) lasciando il titolo/brand statico fuori da `<Suspense>` e rimosso `opacity: 0` iniziale da `.page-enter`.
+  - Portati a `0` gli errori `axe-core` (incluso `label-content-name-mismatch` sui bottoni cuore e tutti i contrasti nella fascia bassa `--bg-glow`), unificato il contenitore `max-w-6xl mx-auto px-4 sm:px-6 lg:px-8` (zero overflow 320–1920 px).
+  - Aggiornati `tailwindcss` e `@tailwindcss/turbopack` a `4.3.5`, dichiarato `engines.node >=22.0.0`, rimossi gli SVG inutilizzati di `create-next-app`, scritti `README.md` e `DEPLOY.md`.
+- **Aperto:** riesecuzione di PageSpeed Insights (mobile e desktop) a cura del committente dopo il deploy automatico V2 (nota: il punteggio SEO scenderà intenzionalmente per effetto del `noindex`).
+- **Prossimo:** verifica deploy V2, poi avvio S03 (Neon Postgres + Vercel Blob + `/admin` + primo upload).
 - **Domande aperte:**
-  1. Nome del sito e dominio (ne ha già uno?).
-  2. Lingua: solo italiano in M1? (assunto: sì)
-  3. Originali pesanti online: no per ora (vedi §5). Se vuole conservarli sul sito, serve Pro o altro storage.
+  1. Nome del sito: "Nuvole di Fragola" è un **segnaposto** (ora centralizzato in `src/lib/site.ts`). Nome definitivo e dominio da decidere.
+  2. Lingua: solo italiano in M1 (assunto: sì).
+  3. "Caricare le opere originali": inteso come "i suoi disegni veri". Se servono invece i file in piena risoluzione online, va rivisto §5 (storage).
   4. Venderà stampe o commissioni dal sito? (cambia piano Vercel)
-  5. "Decide tutto lei": assunto = lei gestisce contenuti e testi del sito da `/admin`, senza dover chiedere a nessuno. Da confermare.
+  5. "Decide tutto lei": assunto = gestisce contenuti e testi del sito da `/admin`. Da confermare.
   6. Privacy del diario (M2): da definire all'inizio di M2. Default: privato.
+  7. Informativa privacy/cookie minima per il cookie anonimo dei cuori: da valutare prima del lancio (questo documento non è consulenza legale).
 
 ## 10. Registro decisioni
 
@@ -185,4 +217,24 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 | 2026-12-03 | Solo immagini fisse PNG/JPG | Krita esporta PNG/JPG; storage e banda sotto controllo |
 | 2026-12-03 | Lei usa il sito dopo la consegna e decide tutto | Autonomia: admin autoesplicativo |
 | 2026-12-03 | Solo versioni ottimizzate online, originali sul PC di lei | Soglie gratuite di Vercel Blob |
-| 2026-12-03 | Prima sessione = deploy a vuoto con dati finti | Validare presto la catena Git → Vercel |
+| 2026-12-03 | Prima sessione = scheletro con dati finti | Validare presto la catena Git → Vercel |
+| 2026-12-03 | S01 *(confermata in S02)*: nome segnaposto "Nuvole di Fragola" centralizzato in `src/lib/site.ts`; repo privato `kritammuort` | Cambio futuro in un'unica riga |
+| 2026-12-03 | S01 *(confermata in S02)*: masonry con colonne CSS (l'ordine di lettura scorre per colonne) | Zero JavaScript extra, fluida da 320 a 1920 px |
+| 2026-12-03 | S01 *(confermata in S02)*: testo `--bg-deep` sui bottoni gel pastello | Contrasto ≥ 8.3:1 AA verificato con `axe-core` |
+| 2026-12-03 | S01/S02 *(verificata)*: Next `16.5.0`, React `19.3.1`, Tailwind aggiornato a `4.3.5` + `@tailwindcss/turbopack@4.3.5`, `engines.node >=22.0.0` | `npm audit` = 0 vulnerabilità; versioni esatte e allineate |
+| 2026-12-03 | S02 (B1): mantenute `cacheComponents: true` e `partialPrefetching: true` in `next.config.ts` | `cacheComponents` abilita PPR, `'use cache'`/`cacheTag` e `<Activity>` (in S03 permetterà cache mirata delle query DB invalidata su upload); `partialPrefetching` è richiesta insieme a `cacheComponents` e fa un solo prefetch dell'App Shell per rotta anziché N prefetch per le card in griglia |
+| 2026-12-03 | S02 (B2): rimosso completamente l'hook di debug `/?empty=1` | Evita codice debug in produzione e rende `GalleryGrid` + `ArtCard` Server Component puri |
+| 2026-12-03 | Roadmap: inserita S02; il deploy lo fa il committente; DB/Blob/admin slittano a S03 | Verificare e ripulire V1 prima di aggiungere il backend |
+| 2026-12-03 | Il sito pubblicato con dati finti è **non indicizzabile** (`noindex`) finché non c'è contenuto vero | Evitare che opere finte compaiano nei motori di ricerca. Non è privacy: chi ha il link può aprirlo |
+| 2026-12-03 | Regole di contrasto per i token (vedi §7) + pillole `bg-deep` nella zona `--bg-glow` | Misurate con `axe-core`: 0 violazioni AA su tutte le rotte |
+| 2026-12-03 | S01 chiusa: deploy online fatto dal committente, PageSpeed mobile 99/100/100/100 | Misure reali dal sito pubblicato |
+| 2026-12-03 | Database: Neon Postgres (Free) dal Marketplace, non Supabase | Il piano gratuito di Supabase va in pausa per inattività; quello di Neon è permanente con calcolo sospeso a riposo |
+| 2026-12-03 | Upload dal browser verso Blob; tre versioni generate nel browser (thumb, display, og.jpg) | Limite di 4.5 MB delle Funzioni; `og` in JPEG per le anteprime social |
+| 2026-12-03 | `heartCount` tolto da Artwork; cuori finti azzerati (`isMock: true`, storage `v2`) | Una sola fonte di verità in S04; zero numeri finti online |
+| 2026-12-03 | Cuori = "cielo di stelline" (vedi §7): partono da zero, mai numeri finti, tempo umano dell'ultimo cuore, aggiornamento dal vivo con polling | Far percepire cuori veri senza dichiararlo e senza account |
+| 2026-12-03 | `noindex` con meta + header `X-Robots-Tag`; **niente** `Disallow: /` in robots.txt | Con robots.txt bloccante Google non legge il noindex |
+| 2026-12-03 | S02 (B6): ereditarietà OG riparata puntando a `/opengraph-image` sulle pagine opera; niente generatori OG per singole opere finte | Evitare codice usa-e-getta prima delle `og.jpg` reali su Blob in S03 |
+| 2026-12-03 | S02 (F1): brand nella nav reso statico fuori da `<Suspense>` (`NavLinks.tsx`) e rimosso `opacity: 0` da `.page-enter` | Evita lo smontaggio del titolo LCP all'idratazione e i frame iniziali invisibili |
+| 2026-12-03 | S02 (F2): provato `experimental.inlineCss: true` e **ripristinato** | Duplica 38 KiB di CSS tra `<style>` e payload RSC peggiorando FCP (1.0→1.2 s) e TBT (230→370 ms) |
+| 2026-12-03 | S02 (F4): provato `browserslist` moderno e **ripristinato** | I ~14 KiB di polyfill restano pre-inclusi nel runtime client di Next.js (`225 KiB` invariati) |
+| 2026-12-03 | Roadmap rivista in fette verticali (S03 fondamenta + primo upload; S04 gestione + cuori; S05 Chi sono/impostazioni/novità; S06 dominio e handover) | Sessioni più piccole, più verificabili |
