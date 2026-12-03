@@ -1,37 +1,14 @@
+import type { Artwork, SiteSettings } from "./artwork-types";
 import { SITE_CONFIG } from "./site";
+
+export type { Artwork, SiteSettings };
+export { formatItalianDate } from "./artwork-types";
 
 /**
  * Unico flag che identifica tutti i contenuti dimostrativi di questo modulo.
- * In S03 la galleria leggerà le opere vere dal database Neon Postgres.
+ * In produzione sono spenti; in sviluppo si attivano solo con USE_MOCK_DATA=true.
  */
 export const isMock = true as const;
-
-export interface Artwork {
-  id: string;
-  slug: string;
-  title: string;
-  description?: string;
-  altText: string;
-  tags: string[];
-  madeOn?: string;
-  status: "draft" | "published";
-  thumbUrl: string;
-  displayUrl: string;
-  blurTint: string;
-  width: number;
-  height: number;
-  sortOrder: number;
-  isMock?: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SiteSettings {
-  siteTitle: string;
-  tagline: string;
-  aboutText: string;
-  aboutImageUrl?: string;
-}
 
 type SceneMotif = "moon-strawberry" | "bat-clouds" | "lantern-tea" | "window-stars" | "comet-garden" | "crystal-moth";
 
@@ -495,17 +472,4 @@ export function getArtworkWithNeighbors(slug: string): {
     index,
     total: list.length,
   };
-}
-
-export function formatItalianDate(isoDate?: string): string | null {
-  if (!isoDate) return null;
-  const [year, month, day] = isoDate.split("-").map(Number);
-  if (!year || !month || !day) return null;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return new Intl.DateTimeFormat("it-IT", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
 }
