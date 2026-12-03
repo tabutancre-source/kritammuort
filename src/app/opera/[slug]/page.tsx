@@ -6,19 +6,26 @@ import { HeartButton } from "@/components/HeartButton";
 import { ArrowLeftIcon, SparkleIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
 import { ShareButton } from "@/components/ShareButton";
+import { formatItalianDate } from "@/lib/artwork-types";
 import {
-  formatItalianDate,
-  getArtworkWithNeighbors,
   getPublishedArtworks,
-} from "@/lib/mock-artworks";
+  getPublishedArtworkWithNeighbors,
+  PLACEHOLDER_ARTWORK_SLUG,
+} from "@/lib/artworks";
 import { SITE_CONFIG } from "@/lib/site";
 
 interface OperaPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return getPublishedArtworks().map((artwork) => ({
+export async function generateStaticParams() {
+  const artworks = await getPublishedArtworks();
+
+  if (artworks.length === 0) {
+    return [{ slug: PLACEHOLDER_ARTWORK_SLUG }];
+  }
+
+  return artworks.map((artwork) => ({
     slug: artwork.slug,
   }));
 }
@@ -27,7 +34,13 @@ export async function generateMetadata({
   params,
 }: OperaPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const data = getArtworkWithNeighbors(slug);
+  if (slug === PLACEHOLDER_ARTWORK_SLUG) {
+    return {
+      title: "Opera non trovata",
+    };
+  }
+
+  const data = await getPublishedArtworkWithNeighbors(slug);
 
   if (!data) {
     return {
@@ -39,6 +52,7 @@ export async function generateMetadata({
   const description =
     artwork.description ??
     SITE_CONFIG.artworkFallbackDescription(artwork.title);
+  const ogImageUrl = artwork.ogUrl || "/opengraph-image";
 
   return {
     title: artwork.title,
@@ -52,10 +66,10 @@ export async function generateMetadata({
       url: `/opera/${artwork.slug}`,
       images: [
         {
-          url: "/opengraph-image",
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: SITE_CONFIG.fullTitle,
+          alt: artwork.altText || artwork.title,
         },
       ],
     },
@@ -63,14 +77,18 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: artwork.title,
       description,
-      images: ["/opengraph-image"],
+      images: [ogImageUrl],
     },
   };
 }
 
 export default async function OperaPage({ params }: OperaPageProps) {
   const { slug } = await params;
-  const data = getArtworkWithNeighbors(slug);
+  if (slug === PLACEHOLDER_ARTWORK_SLUG) {
+    notFound();
+  }
+
+  const data = await getPublishedArtworkWithNeighbors(slug);
 
   if (!data) {
     notFound();

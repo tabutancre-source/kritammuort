@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Artwork } from "@/lib/mock-artworks";
+import type { Artwork } from "@/lib/artwork-types";
 import { HeartButton } from "./HeartButton";
 
 interface ArtCardProps {

@@ -1,10 +1,11 @@
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { SparkleIcon, StrawberryIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
-import { getPublishedArtworks, MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
+import { getPublishedArtworks } from "@/lib/artworks";
+import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
 
-export default function HomePage() {
-  const artworks = getPublishedArtworks();
+export default async function HomePage() {
+  const artworks = await getPublishedArtworks();
 
   return (
     <PageShell>

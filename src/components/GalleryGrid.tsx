@@ -1,4 +1,4 @@
-import type { Artwork } from "@/lib/mock-artworks";
+import type { Artwork } from "@/lib/artwork-types";
 import { ArtCard } from "./ArtCard";
 import { MoonIcon, StrawberryIcon } from "./Icons";
 
