@@ -55,12 +55,14 @@ export function PageShell({ children }: { children: ReactNode }) {
 
       <main
         id="main-content"
-        className={`relative z-10 flex-1 ${SITE_CONTAINER_CLASS} pt-6 pb-28 md:pb-16 page-enter`}
+        className={`relative z-10 flex-1 ${SITE_CONTAINER_CLASS} pt-6 pb-12 md:pb-16 page-enter`}
       >
         {children}
       </main>
 
-      <footer className={`relative z-10 ${SITE_CONTAINER_CLASS} pb-28 md:pb-10`}>
+      <footer
+        className={`relative z-10 ${SITE_CONTAINER_CLASS} pb-[max(7rem,calc(5.5rem+env(safe-area-inset-bottom)))] md:pb-10`}
+      >
         <div
           className="glass-panel rounded-full px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-cream"
           style={{

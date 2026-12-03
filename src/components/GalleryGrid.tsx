@@ -30,9 +30,18 @@ export function GalleryGrid({ artworks }: { artworks: Artwork[] }) {
     return <EmptyGalleryState />;
   }
 
+  const gridClass =
+    artworks.length === 1
+      ? "grid grid-cols-1 max-w-md mx-auto gap-[14px] items-start"
+      : artworks.length === 2
+        ? "grid grid-cols-2 max-w-3xl mx-auto gap-[14px] items-start"
+        : artworks.length === 3
+          ? "grid grid-cols-2 md:grid-cols-3 gap-[14px] items-start"
+          : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[14px] items-start";
+
   return (
     <section aria-label="Opere in galleria">
-      <div className="columns-2 md:columns-3 lg:columns-4 gap-[14px]">
+      <div className={gridClass}>
         {artworks.map((artwork, index) => (
           <ArtCard
             key={artwork.id}
