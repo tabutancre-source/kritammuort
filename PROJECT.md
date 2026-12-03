@@ -180,8 +180,8 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 |---|---|---|
 | S01 | Scheletro + design system + dati finti | Chiusa (online, PSI mobile 99/100/100/100) |
 | S02 | Debug, rifinitura, noindex, performance, `DEPLOY.md` | Chiusa (V2 verificata e inviata su `main`) |
-| S03 | Fondamenta (DB, Blob, login) + **primo upload** + galleria dal database | Brief pronto |
-| S04 | Gestione opere completa (modifica, riordino, upload multiplo, spazio usato) + **cuori reali / cielo di stelline** | — |
+| S03 | Fondamenta (DB, Blob, login) + **primo upload** + galleria dal database + modifica metadati | BUILD completato (in attesa di migrazione DB e prove end-to-end del committente) |
+| S04 | Gestione opere completa (riordino, upload multiplo, spazio usato) + **cuori reali / cielo di stelline** | — |
 | S05 | "Chi sono" + impostazioni sito + "novità per lei" in admin + rifinitura | — |
 | S06 | Dominio, privacy minima, azzeramento dei cuori di prova, guida per lei (handover) | — |
 
@@ -189,17 +189,21 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 
 - **Fase:** BUILD (M1).
 - **Fatto (S01, chiusa):** scheletro Next.js, design system, 12 opere finte, pagine `/`, `/opera/[slug]`, `/chi-sono`, 404, immagine Open Graph, icona. Deploy su https://kritammuort.vercel.app/ (repo privato `tabutancre-source/kritammuort`, commit S01 `9082ce1`).
-- **Fatto (S02, chiusa):**
+- **Fatto (S02, chiusa e approvata):**
   - Attivato doppio `noindex, nofollow` (`meta robots` + header `X-Robots-Tag`) controllato da `ALLOW_INDEXING` (default spento) con `/robots.txt` permissivo (`Allow: /`).
   - Centralizzato nome segnaposto, testi e risoluzione `metadataBase` (`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL`) in `src/lib/site.ts`.
   - Rimossi tutti i conteggi cuori inventati, marcati i dati con `isMock` in `src/lib/mock-artworks.ts`, migrata chiave `localStorage` a `kritammuort:hearts:v2` (con pulizia di `v1`).
   - Rimosso l'hook di debug `/?empty=1` (`GalleryGrid` e `ArtCard` sono ora Server Component puri) e corretto il testo sotto la griglia in frase neutra desktop/mobile.
-  - Corretto il bug di ereditarietà Open Graph su `/opera/[slug]` (ora conserva `og:image` e `twitter:image`).
-  - Isolato `usePathname` nei soli link (`NavLinks.tsx`) lasciando il titolo/brand statico fuori da `<Suspense>` e rimosso `opacity: 0` iniziale da `.page-enter`.
-  - Portati a `0` gli errori `axe-core` (incluso `label-content-name-mismatch` sui bottoni cuore e tutti i contrasti nella fascia bassa `--bg-glow`), unificato il contenitore `max-w-6xl mx-auto px-4 sm:px-6 lg:px-8` (zero overflow 320–1920 px).
-  - Aggiornati `tailwindcss` e `@tailwindcss/turbopack` a `4.3.5`, dichiarato `engines.node >=22.0.0`, rimossi gli SVG inutilizzati di `create-next-app`, scritti `README.md` e `DEPLOY.md`.
-- **Aperto:** riesecuzione di PageSpeed Insights (mobile e desktop) a cura del committente dopo il deploy automatico V2 (nota: il punteggio SEO scenderà intenzionalmente per effetto del `noindex`).
-- **Prossimo:** verifica deploy V2, poi avvio S03 (Neon Postgres + Vercel Blob + `/admin` + primo upload).
+  - Corretto il bug di ereditarietà Open Graph su `/opera/[slug]`, portati a `0` gli errori `axe-core`, aggiornati `tailwindcss` e `@tailwindcss/turbopack` a `4.3.5`, dichiarato `engines.node >=22.0.0`, scritti `README.md` e `DEPLOY.md`.
+- **Fatto (S03, BUILD completato):**
+  - Database Neon Postgres (SQL puro con `@neondatabase/serverless`), migrazione numerata `db/migrations/001_init.sql` (`artworks` con `og_url` e senza `heart_count`; `login_attempts`) e runner `npm run db:migrate` (`scripts/migrate.mjs`).
+  - Auth `/admin`: password verificata a tempo costante (`crypto.timingSafeEqual` su SHA-256), rate limit su DB per IP hashato (5 tentativi / 15 min), cookie firmato HMAC-SHA256 con `SESSION_SECRET` (`httpOnly`, `secure` in prod, `SameSite=Lax`, scadenza 7 giorni), doppio livello `src/proxy.ts` + `requireAdminSession()` in ogni Server Component, Server Action e Route Handler admin, `noindex` garantito su `/admin/**` anche con `ALLOW_INDEXING=true`.
+  - Pipeline immagini client-side (`src/lib/image-pipeline.ts`): validazione 60 MB / 100 MP, decodifica EXIF `from-image`, rilascio immediato memoria con `bitmap.close()`, generazione di `thumb` (~600 px WebP/JPEG), `display` (~2000 px WebP/JPEG) e `og` (1200×630 JPEG su gradiente crepuscolare).
+  - Upload diretto verso Vercel Blob (`POST /api/admin/blob-upload` con `handleUpload`, `addRandomSuffix: false`, limiti tipo/peso e controllo sessione) + Server Actions (`create`, `update` metadati senza cambiare `slug`, `toggleStatus`, `delete`) con verifica esatta dell'host dello store Blob e pulizia automatica dei 3 blob su errore o eliminazione.
+  - Galleria pubblica e `/opera/[slug]` collegate al DB con `'use cache'`, `cacheLife('max')`, `cacheTag('artworks')` (anche su `getPublishedArtworkWithNeighbors` per aggiornare le frecce prev/next) + `updateTag` immediato; placeholder `generateStaticParams` per build a DB vuoto; mock spenti in produzione (attivi solo in dev con `USE_MOCK_DATA=true`); anteprima social OG legata a `artwork.ogUrl`.
+  - Aggiornati `.env.example`, `DEPLOY.md` (sezione 7) e `PROJECT.md`. `typecheck`, `lint`, `build` e `npm audit` (0 vulnerabilità) tutti verdi.
+- **Aperto:** esecuzione di `npm run db:migrate` sul database Neon dal PC del committente (o dopo push/deploy), prove end-to-end con le 3 immagini di test (PNG trasparente, JPG EXIF, PNG ≥ 6000 px), controllo visivo colori e PageSpeed mobile post-deploy.
+- **Prossimo:** chiusura S03 dopo le prove reali, poi S04 (riordino, upload multiplo, spazio usato, cuori reali / cielo di stelline).
 - **Domande aperte:**
   1. Nome del sito: "Nuvole di Fragola" è un **segnaposto** (ora centralizzato in `src/lib/site.ts`). Nome definitivo e dominio da decidere.
   2. Lingua: solo italiano in M1 (assunto: sì).
@@ -222,7 +226,7 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 | 2026-12-03 | S01 *(confermata in S02)*: masonry con colonne CSS (l'ordine di lettura scorre per colonne) | Zero JavaScript extra, fluida da 320 a 1920 px |
 | 2026-12-03 | S01 *(confermata in S02)*: testo `--bg-deep` sui bottoni gel pastello | Contrasto ≥ 8.3:1 AA verificato con `axe-core` |
 | 2026-12-03 | S01/S02 *(verificata)*: Next `16.5.0`, React `19.3.1`, Tailwind aggiornato a `4.3.5` + `@tailwindcss/turbopack@4.3.5`, `engines.node >=22.0.0` | `npm audit` = 0 vulnerabilità; versioni esatte e allineate |
-| 2026-12-03 | S02 (B1): mantenute `cacheComponents: true` e `partialPrefetching: true` in `next.config.ts` | `cacheComponents` abilita PPR, `'use cache'`/`cacheTag` e `<Activity>` (in S03 permetterà cache mirata delle query DB invalidata su upload); `partialPrefetching` è richiesta insieme a `cacheComponents` e fa un solo prefetch dell'App Shell per rotta anziché N prefetch per le card in griglia |
+| 2026-12-03 | S02 (B1): mantenute `cacheComponents: true` e `partialPrefetching: true` in `next.config.ts` | `cacheComponents` abilita PPR, `'use cache'`/`cacheTag` e `<Activity>`; `partialPrefetching` evita N prefetch sulle card |
 | 2026-12-03 | S02 (B2): rimosso completamente l'hook di debug `/?empty=1` | Evita codice debug in produzione e rende `GalleryGrid` + `ArtCard` Server Component puri |
 | 2026-12-03 | Roadmap: inserita S02; il deploy lo fa il committente; DB/Blob/admin slittano a S03 | Verificare e ripulire V1 prima di aggiungere il backend |
 | 2026-12-03 | Il sito pubblicato con dati finti è **non indicizzabile** (`noindex`) finché non c'è contenuto vero | Evitare che opere finte compaiano nei motori di ricerca. Non è privacy: chi ha il link può aprirlo |
@@ -233,8 +237,12 @@ Sfondo: gradiente verticale `bg-deep → bg-mid → bg-glow`, con stelline sotti
 | 2026-12-03 | `heartCount` tolto da Artwork; cuori finti azzerati (`isMock: true`, storage `v2`) | Una sola fonte di verità in S04; zero numeri finti online |
 | 2026-12-03 | Cuori = "cielo di stelline" (vedi §7): partono da zero, mai numeri finti, tempo umano dell'ultimo cuore, aggiornamento dal vivo con polling | Far percepire cuori veri senza dichiararlo e senza account |
 | 2026-12-03 | `noindex` con meta + header `X-Robots-Tag`; **niente** `Disallow: /` in robots.txt | Con robots.txt bloccante Google non legge il noindex |
-| 2026-12-03 | S02 (B6): ereditarietà OG riparata puntando a `/opengraph-image` sulle pagine opera; niente generatori OG per singole opere finte | Evitare codice usa-e-getta prima delle `og.jpg` reali su Blob in S03 |
+| 2026-12-03 | S02 (B6): ereditarietà OG riparata puntando a `/opengraph-image` sulle pagine opera | Evitare codice usa-e-getta prima delle `og.jpg` reali su Blob in S03 |
 | 2026-12-03 | S02 (F1): brand nella nav reso statico fuori da `<Suspense>` (`NavLinks.tsx`) e rimosso `opacity: 0` da `.page-enter` | Evita lo smontaggio del titolo LCP all'idratazione e i frame iniziali invisibili |
-| 2026-12-03 | S02 (F2): provato `experimental.inlineCss: true` e **ripristinato** | Duplica 38 KiB di CSS tra `<style>` e payload RSC peggiorando FCP (1.0→1.2 s) e TBT (230→370 ms) |
-| 2026-12-03 | S02 (F4): provato `browserslist` moderno e **ripristinato** | I ~14 KiB di polyfill restano pre-inclusi nel runtime client di Next.js (`225 KiB` invariati) |
+| 2026-12-03 | S02 (F2/F4): provati `experimental.inlineCss` e `browserslist` moderno e ripristinati | Nessun beneficio netto in bundle o Web Vitals |
+| 2026-12-03 | S03: SQL puro con `@neondatabase/serverless` + migrazioni numerate (`db/migrations/`), nessun ORM | Schema piccolo (2 tabelle), zero astrazioni superflue, query 100% parametrizzate |
+| 2026-12-03 | S03: dipendenze aggiunte `@neondatabase/serverless` e `@vercel/blob` (+ `overrides.zod >=4.6.6` in `package.json`) | Driver Neon Postgres e upload client-side Vercel Blob; override `zod` per azzerare una vulnerabilità transitiva di `@vercel/cli-config` (`npm audit` = 0) |
+| 2026-12-03 | S03: `'use cache'` + `cacheTag('artworks')` (anche su `getPublishedArtworkWithNeighbors`) + `updateTag` nelle Server Actions + `generateStaticParams` con placeholder `__placeholder__` | Aggiornamento immediato di galleria e frecce prev/next su pubblicazione/bozza/eliminazione senza rompere il prerendering con `cacheComponents: true` a DB vuoto |
+| 2026-12-03 | S03: inclusa in `/admin` la modifica dei metadati (titolo, descrizione, tag, data, alt) di opere esistenti senza cambiare `slug` | Estensione approvata dal capo progetto per evitare di dover ricaricare un'opera per correggere un refuso |
 | 2026-12-03 | Roadmap rivista in fette verticali (S03 fondamenta + primo upload; S04 gestione + cuori; S05 Chi sono/impostazioni/novità; S06 dominio e handover) | Sessioni più piccole, più verificabili |
+

@@ -31,4 +31,30 @@ Il primo collegamento tra GitHub e Vercel è già attivo su **https://kritammuor
 - Ricorda che il piano gratuito **Vercel Hobby** consente solo uso **personale e non commerciale** (se in futuro dal sito si venderanno stampe o commissioni, servirà passare al piano Pro).
 
 ## 7. Database, Blob e variabili segrete
-*(Sezione vuota predisposta per la Sessione 03 — verrà compilata quando collegheremo Neon Postgres, Vercel Blob e la password dell'area `/admin`.)*
+
+Dalla Sessione 03 la galleria legge le opere vere dal database **Neon Postgres** e carica le immagini ottimizzate su **Vercel Blob**.
+
+### Servizi collegati su Vercel (`Storage`)
+1. **Neon Postgres** (piano **Free**, dal Marketplace Vercel): salva i metadati delle opere (`artworks`) e il conteggio dei tentativi di login (`login_attempts`, con IP sempre in forma di hash).
+   - Nota: sul piano Free di Neon il database va in pausa dopo ~5 minuti di inattività; la prima apertura di `/admin` dopo una pausa può impiegare 1–2 secondi in più. La galleria pubblica resta veloce grazie alla cache.
+2. **Vercel Blob** (store pubblico **`Images`**): ospita le tre versioni ottimizzate di ogni disegno (`thumb`, `display`, `og.jpg`). Gli originali (`.kra` / PNG ad alta risoluzione) restano sempre sul PC dell'artista.
+
+### Variabili d'ambiente (`Settings → Environment Variables`)
+- **`DATABASE_URL`** — aggiunta automaticamente da Neon quando colleghi il database.
+- **`BLOB_READ_WRITE_TOKEN`** — aggiunta automaticamente da Vercel Blob quando colleghi lo store.
+- **`ADMIN_PASSWORD`** — password unica (almeno 16 caratteri) per accedere a `/admin`. Se va cambiata o dimenticata, basta modificarla qui su Vercel e fare **Redeploy**.
+- **`SESSION_SECRET`** — stringa casuale lunga (64 caratteri, es. generata con `openssl rand -hex 32`) usata dal server per firmare il cookie di sessione. Cambiarla disconnette subito tutte le sessioni attive.
+- **`USE_MOCK_DATA`** — non impostare su Vercel (in produzione è sempre ignorata). In locale può valere `true` solo per visualizzare i 12 disegni dimostrativi senza database.
+
+### Applicare le migrazioni del database
+Ogni volta che arriva una nuova migrazione in `db/migrations/`, esegui dal terminale nella cartella del progetto (con `.env.local` configurato):
+```bash
+npm run db:migrate
+```
+Il comando è sicuro da rilanciare: applica solo le migrazioni non ancora eseguite.
+
+### Regole di sicurezza da ricordare
+- **Mai** committare `.env.local` né incollare password o token in chat.
+- Se una password o un token finisce per errore in chat o in un file condiviso, rigeneralo subito su Vercel.
+- L'area `/admin` resta sempre protetta da `noindex, nofollow` anche quando in futuro attiverai `ALLOW_INDEXING=true` per la galleria pubblica.
+
