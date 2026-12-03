@@ -35,19 +35,19 @@ Il primo collegamento tra GitHub e Vercel è già attivo su **https://kritammuor
 Dalla Sessione 03 la galleria legge le opere vere dal database **Neon Postgres** e carica le immagini ottimizzate su **Vercel Blob**.
 
 ### Servizi collegati su Vercel (`Storage`)
-1. **Neon Postgres** (piano **Free**, dal Marketplace Vercel): salva i metadati delle opere (`artworks`) e il conteggio dei tentativi di login (`login_attempts`, con IP sempre in forma di hash).
+1. **Neon Postgres** (piano **Free**, dal Marketplace Vercel): salva i metadati delle opere (`artworks`), i cuori anonimi (`hearts`), le impostazioni del sito (`site_settings`) e i limiti di frequenza (`login_attempts`, `heart_rate_limits`, con IP sempre in forma di hash).
    - Nota: sul piano Free di Neon il database va in pausa dopo ~5 minuti di inattività; la prima apertura di `/admin` dopo una pausa può impiegare 1–2 secondi in più. La galleria pubblica resta veloce grazie alla cache.
-2. **Vercel Blob** (store pubblico **`Images`**): ospita le tre versioni ottimizzate di ogni disegno (`thumb`, `display`, `og.jpg`). Gli originali (`.kra` / PNG ad alta risoluzione) restano sempre sul PC dell'artista.
+2. **Vercel Blob** (store pubblico **`Images`**): ospita le versioni ottimizzate dei disegni (`thumb`, `display`, `og.jpg`) e l'eventuale immagine della pagina *Chi sono*. Gli originali (`.kra` / PNG ad alta risoluzione) restano sempre sul PC dell'artista.
 
 ### Variabili d'ambiente (`Settings → Environment Variables`)
 - **`DATABASE_URL`** — aggiunta automaticamente da Neon quando colleghi il database.
 - **`BLOB_READ_WRITE_TOKEN`** — aggiunta automaticamente da Vercel Blob quando colleghi lo store.
 - **`ADMIN_PASSWORD`** — password unica (almeno 16 caratteri) per accedere a `/admin`. Se va cambiata o dimenticata, basta modificarla qui su Vercel e fare **Redeploy**.
-- **`SESSION_SECRET`** — stringa casuale lunga (64 caratteri, es. generata con `openssl rand -hex 32`) usata dal server per firmare il cookie di sessione. Cambiarla disconnette subito tutte le sessioni attive.
+- **`SESSION_SECRET`** — stringa casuale lunga (64 caratteri, es. generata con `openssl rand -hex 32`) usata dal server per firmare il cookie di sessione e gli hash anonimi dei cuori. Cambiarla disconnette le sessioni admin attive.
 - **`USE_MOCK_DATA`** — non impostare su Vercel (in produzione è sempre ignorata). In locale può valere `true` solo per visualizzare i 12 disegni dimostrativi senza database.
 
 ### Applicare le migrazioni del database
-Ogni volta che arriva una nuova migrazione in `db/migrations/`, esegui dal terminale nella cartella del progetto (con `.env.local` configurato):
+Ogni volta che arriva una nuova migrazione in `db/migrations/` (es. `002_m1_complete.sql` della Sessione 04), esegui dal terminale nella cartella del progetto (con `.env.local` configurato):
 ```bash
 npm run db:migrate
 ```
