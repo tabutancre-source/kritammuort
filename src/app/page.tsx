@@ -1,11 +1,16 @@
 import { GalleryGrid } from "@/components/GalleryGrid";
+import { HeartsProvider } from "@/components/HeartsProvider";
 import { SparkleIcon, StrawberryIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
 import { getPublishedArtworks } from "@/lib/artworks";
+import { getHeartCounts } from "@/lib/hearts";
 import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
 
 export default async function HomePage() {
-  const artworks = await getPublishedArtworks();
+  const [artworks, heartCounts] = await Promise.all([
+    getPublishedArtworks(),
+    getHeartCounts(),
+  ]);
 
   return (
     <PageShell>
@@ -25,7 +30,12 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <GalleryGrid artworks={artworks} />
+      <HeartsProvider
+        artworkIds={artworks.map((a) => a.id)}
+        initialCounts={heartCounts}
+      >
+        <GalleryGrid artworks={artworks} />
+      </HeartsProvider>
     </PageShell>
   );
 }

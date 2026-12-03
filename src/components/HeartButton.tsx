@@ -1,37 +1,8 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { useHearts } from "./HeartsProvider";
 import { HeartIcon, StrawberryIcon } from "./Icons";
-
-const STORAGE_KEY = "kritammuort:hearts:v2";
-const LEGACY_STORAGE_KEY = "kritammuort:hearts:v1";
-const SYNC_EVENT = "kritammuort:hearts-sync";
-
-function readLikedMap(): Record<string, boolean> {
-  if (typeof window === "undefined") return {};
-  try {
-    // Pulisce eventuali stati fantasma lasciati dalla chiave S01 (v1)
-    if (window.localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
-      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-    }
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeLikedMap(map: Record<string, boolean>) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-    window.dispatchEvent(new Event(SYNC_EVENT));
-  } catch {
-    // Ignora eventuali restrizioni della navigazione privata / quota storage
-  }
-}
 
 const BURST_ANGLES = [0, 60, 120, 180, 240, 300] as const;
 
@@ -48,39 +19,20 @@ export function HeartButton({
   initialCount = 0,
   compact = false,
 }: HeartButtonProps) {
-  const [liked, setLiked] = useState(false);
+  const hearts = useHearts();
   const [burstId, setBurstId] = useState(0);
 
-  useEffect(() => {
-    const sync = () => {
-      const map = readLikedMap();
-      setLiked(Boolean(map[artworkId]));
-    };
-    sync();
-    window.addEventListener(SYNC_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(SYNC_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, [artworkId]);
-
-  const count = initialCount + (liked ? 1 : 0);
+  const liked = hearts ? hearts.isHearted(artworkId) : false;
+  const count = hearts ? hearts.getCount(artworkId, initialCount) : initialCount;
+  const pending = hearts ? hearts.isPending(artworkId) : false;
   const showCount = count > 0;
 
-  const handleToggle = () => {
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    if (nextLiked) {
+  const handleToggle = async () => {
+    if (!hearts || pending) return;
+    if (!liked) {
       setBurstId((prev) => prev + 1);
     }
-    const map = readLikedMap();
-    if (nextLiked) {
-      map[artworkId] = true;
-    } else {
-      delete map[artworkId];
-    }
-    writeLikedMap(map);
+    await hearts.toggleHeart(artworkId);
   };
 
   const sizeClass = compact
@@ -93,8 +45,9 @@ export function HeartButton({
     <button
       type="button"
       onClick={handleToggle}
+      disabled={pending}
       aria-pressed={liked}
-      className={`relative inline-flex items-center justify-center rounded-full cursor-pointer select-none transition-all ${sizeClass} ${
+      className={`relative inline-flex items-center justify-center rounded-full cursor-pointer select-none transition-all disabled:cursor-wait ${sizeClass} ${
         liked
           ? "gel-button text-bg-deep font-bold"
           : "gel-button-glass text-cream font-semibold"

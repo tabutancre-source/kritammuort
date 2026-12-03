@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtworkStage } from "@/components/ArtworkStage";
 import { HeartButton } from "@/components/HeartButton";
+import { HeartsProvider } from "@/components/HeartsProvider";
 import { ArrowLeftIcon, SparkleIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
 import { ShareButton } from "@/components/ShareButton";
@@ -12,6 +13,7 @@ import {
   getPublishedArtworkWithNeighbors,
   PLACEHOLDER_ARTWORK_SLUG,
 } from "@/lib/artworks";
+import { getHeartCounts } from "@/lib/hearts";
 import { SITE_CONFIG } from "@/lib/site";
 
 interface OperaPageProps {
@@ -88,7 +90,10 @@ export default async function OperaPage({ params }: OperaPageProps) {
     notFound();
   }
 
-  const data = await getPublishedArtworkWithNeighbors(slug);
+  const [data, heartCounts] = await Promise.all([
+    getPublishedArtworkWithNeighbors(slug),
+    getHeartCounts(),
+  ]);
 
   if (!data) {
     notFound();
@@ -138,10 +143,15 @@ export default async function OperaPage({ params }: OperaPageProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <HeartButton
-                artworkId={artwork.id}
-                artworkTitle={artwork.title}
-              />
+              <HeartsProvider
+                artworkIds={[artwork.id]}
+                initialCounts={{ [artwork.id]: heartCounts[artwork.id] ?? 0 }}
+              >
+                <HeartButton
+                  artworkId={artwork.id}
+                  artworkTitle={artwork.title}
+                />
+              </HeartsProvider>
               <ShareButton
                 title={artwork.title}
                 text={artwork.description}

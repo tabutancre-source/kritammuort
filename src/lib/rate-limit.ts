@@ -26,13 +26,13 @@ export function extractClientIp(headerStore: Headers): string {
  * Trasforma l'IP in un hash HMAC-SHA256 non reversibile usando SESSION_SECRET.
  * Nessun indirizzo IP viene mai salvato in chiaro nel database.
  */
-export function hashClientIp(ip: string): string {
+export function hashClientIp(ip: string, domain = "login-ip"): string {
   const secret = process.env.SESSION_SECRET?.trim();
   if (!secret || secret.length < 16) {
     throw new Error("SESSION_SECRET mancante per l'hashing dell'IP.");
   }
 
-  return createHmac("sha256", secret).update(`login-ip:${ip}`).digest("hex");
+  return createHmac("sha256", secret).update(`${domain}:${ip}`).digest("hex");
 }
 
 export async function checkLoginRateLimit(
