@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
+import { SITE_CONFIG } from "@/lib/site";
 
-export const alt = "Nuvole di Fragola — Galleria d'arte digitale";
+export const alt = SITE_CONFIG.fullTitle;
 export const size = {
   width: 1200,
   height: 630,

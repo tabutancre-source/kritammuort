@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SITE_CONFIG } from "@/lib/site";
 import { CheckIcon, ShareIcon } from "./Icons";
 
 interface ShareButtonProps {
@@ -29,7 +30,7 @@ export function ShareButton({ title, text, slugPath }: ShareButtonProps) {
       try {
         await navigator.share({
           title,
-          text: text ?? `Guarda "${title}" su Nuvole di Fragola`,
+          text: text ?? SITE_CONFIG.artworkShareText(title),
           url: shareUrl,
         });
         return;

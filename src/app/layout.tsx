@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
+import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -16,18 +17,15 @@ const nunito = Nunito({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://kritammuort.vercel.app";
 const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Nuvole di Fragola — Galleria d'arte digitale",
-    template: "%s · Nuvole di Fragola",
+    default: SITE_CONFIG.fullTitle,
+    template: `%s · ${SITE_CONFIG.name}`,
   },
-  description:
-    "Disegni digitali nati al crepuscolo con Krita: colori morbidi, lune gentili e piccoli mondi da esplorare.",
+  description: SITE_CONFIG.description,
   robots: allowIndexing
     ? { index: true, follow: true }
     : {
@@ -41,10 +39,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "it_IT",
-    siteName: "Nuvole di Fragola",
-    title: "Nuvole di Fragola — Galleria d'arte digitale",
-    description:
-      "Disegni digitali nati al crepuscolo con Krita: colori morbidi, lune gentili e piccoli mondi da esplorare.",
+    siteName: SITE_CONFIG.name,
+    title: SITE_CONFIG.fullTitle,
+    description: SITE_CONFIG.description,
   },
 };
 

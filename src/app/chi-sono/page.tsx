@@ -4,11 +4,11 @@ import { GelButton } from "@/components/GelButton";
 import { MoonIcon, SparkleIcon, StrawberryIcon } from "@/components/Icons";
 import { PageShell } from "@/components/PageShell";
 import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
+import { SITE_CONFIG } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Chi sono",
-  description:
-    "Due parole su chi disegna dietro Nuvole di Fragola: Krita, colori crepuscolari e illustrazioni fatte con calma.",
+  description: SITE_CONFIG.aboutDescription,
 };
 
 export default function ChiSonoPage() {

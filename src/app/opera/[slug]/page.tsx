@@ -11,6 +11,7 @@ import {
   getArtworkWithNeighbors,
   getPublishedArtworks,
 } from "@/lib/mock-artworks";
+import { SITE_CONFIG } from "@/lib/site";
 
 interface OperaPageProps {
   params: Promise<{ slug: string }>;
@@ -37,7 +38,7 @@ export async function generateMetadata({
   const { artwork } = data;
   const description =
     artwork.description ??
-    `Illustrazione digitale "${artwork.title}" dalla galleria Nuvole di Fragola.`;
+    SITE_CONFIG.artworkFallbackDescription(artwork.title);
 
   return {
     title: artwork.title,

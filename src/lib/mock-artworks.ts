@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from "./site";
+
 export interface Artwork {
   id: string;
   slug: string;
@@ -454,8 +456,8 @@ export const MOCK_ARTWORKS: Artwork[] = SEEDS.map((seed, index) => {
 });
 
 export const MOCK_SITE_SETTINGS: SiteSettings = {
-  siteTitle: "Nuvole di Fragola",
-  tagline: "Piccoli mondi disegnati al crepuscolo, tra lune gentili e colori gommosi.",
+  siteTitle: SITE_CONFIG.name,
+  tagline: SITE_CONFIG.tagline,
   aboutText: `Ciao! Benvenuta o benvenuto nel mio piccolo angolo di cielo serale.
 
 Disegno con la tavoletta grafica e Krita, per lo più quando fuori la luce diventa viola e in camera resta accesa solo una lampada calda. Mi piacciono i contorni morbidi, le ombre color prugna, le fragole fuori stagione e le creature notturne che non fanno paura a nessuno.
