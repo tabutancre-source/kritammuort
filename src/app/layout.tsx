@@ -18,6 +18,7 @@ const nunito = Nunito({
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://kritammuort.vercel.app";
+const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,6 +28,16 @@ export const metadata: Metadata = {
   },
   description:
     "Disegni digitali nati al crepuscolo con Krita: colori morbidi, lune gentili e piccoli mondi da esplorare.",
+  robots: allowIndexing
+    ? { index: true, follow: true }
+    : {
+        index: false,
+        follow: false,
+        googleBot: {
+          index: false,
+          follow: false,
+        },
+      },
   openGraph: {
     type: "website",
     locale: "it_IT",
