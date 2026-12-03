@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Galleria d'arte digitale
 
-## Getting Started
+Galleria web leggera e mobile-first pensata per raccogliere e mostrare illustrazioni digitali realizzate con Krita, secondo il design system **"Crepuscolo gommoso"** (Next.js App Router, TypeScript, Tailwind CSS).
 
-First, run the development server:
+> Il sito usa temporaneamente un nome segnaposto e disegni dimostrativi non indicizzati sui motori di ricerca (`noindex`), in attesa del collegamento al database e allo storage immagini della Sessione 03.
+
+## Avvio rapido (3 comandi)
+
+Richiede **Node.js 22+**.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install      # 1. Installa le dipendenze
+npm run dev      # 2. Avvia il server di sviluppo su http://localhost:3000
+npm run build    # 3. Compila la versione pronta per la produzione
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Controlli aggiuntivi: `npm run lint` e `npm run typecheck`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struttura delle cartelle
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+src/
+├── app/                 # Rotte Next.js App Router (/, /opera/[slug], /chi-sono, metadata, OG, robots)
+├── components/          # Componenti UI riutilizzabili (navigazione in vetro, griglia, card, bottoni gel)
+└── lib/                 # Configurazione centralizzata del sito (site.ts) e dati dimostrativi (mock-artworks.ts)
+```
 
-## Learn More
+## Documentazione di progetto
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **[PROJECT.md](./PROJECT.md)** — Visione, scope dei moduli, design system, stato avanzamento e registro decisioni.
+- **[DEPLOY.md](./DEPLOY.md)** — Guida semplice in italiano per pubblicare e verificare il sito su Vercel.
