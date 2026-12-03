@@ -1,8 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/site";
-import { MoonIcon, StrawberryIcon } from "./Icons";
-import { DesktopNavLinks, MobileNavLinks, NAV_ITEMS } from "./NavLinks";
+import { GridIcon, MoonIcon, SparkleIcon, StrawberryIcon } from "./Icons";
+import { DesktopNavLinks, MobileNavLinks } from "./NavLinks";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Galleria", icon: GridIcon },
+  { href: "/chi-sono", label: "Chi sono", icon: SparkleIcon },
+] as const;
 
 export const SITE_CONTAINER_CLASS =
   "w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8";
