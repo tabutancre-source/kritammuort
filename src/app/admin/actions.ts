@@ -246,7 +246,7 @@ export async function createArtworkAction(
         ${blurTint},
         ${width},
         ${height},
-        0
+        (SELECT COALESCE(MIN(sort_order), 1) - 1 FROM artworks)
       )
     `;
 
@@ -526,5 +526,48 @@ export async function updateSiteSettingsAction(
         ? error.message
         : "Impossibile salvare le impostazioni del sito.";
     return { ok: false, error: message };
+  }
+}
+
+export async function reorderArtworksAction(
+  orderedIds: string[]
+): Promise<ActionResult> {
+  try {
+    await requireAdminSession();
+  } catch {
+    return { ok: false, error: "Sessione scaduta: accedi di nuovo." };
+  }
+
+  if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+    return { ok: false, error: "Elenco opere non valido." };
+  }
+
+  const seen = new Set<string>();
+  for (const id of orderedIds) {
+    if (typeof id !== "string" || !isValidUuid(id) || seen.has(id)) {
+      return { ok: false, error: "Identificativi opera non validi." };
+    }
+    seen.add(id);
+  }
+
+  try {
+    const sql = getSql();
+    const queries = orderedIds.map(
+      (id, index) => sql`
+        UPDATE artworks
+        SET sort_order = ${index}, updated_at = NOW()
+        WHERE id = ${id}::uuid
+      `
+    );
+
+    await sql.transaction(queries);
+    updateTag(ARTWORKS_CACHE_TAG);
+
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error: "Impossibile salvare il nuovo ordine delle opere. Riprova.",
+    };
   }
 }

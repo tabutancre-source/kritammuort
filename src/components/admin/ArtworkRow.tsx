@@ -11,7 +11,23 @@ import {
 } from "@/app/admin/actions";
 import { formatItalianDate, type Artwork } from "@/lib/artwork-types";
 
-export function ArtworkRow({ artwork }: { artwork: Artwork }) {
+interface ArtworkRowProps {
+  artwork: Artwork;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  isReordering?: boolean;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+}
+
+export function ArtworkRow({
+  artwork,
+  canMoveUp = false,
+  canMoveDown = false,
+  isReordering = false,
+  onMoveUp,
+  onMoveDown,
+}: ArtworkRowProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -156,6 +172,31 @@ export function ArtworkRow({ artwork }: { artwork: Artwork }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onMoveUp && onMoveDown && (
+            <div className="inline-flex items-center gap-1.5 mr-1">
+              <button
+                type="button"
+                disabled={isPending || isReordering || !canMoveUp}
+                onClick={onMoveUp}
+                aria-label={`Sposta "${artwork.title}" più in alto`}
+                title="Sposta su"
+                className="gel-button-glass min-h-[44px] min-w-[44px] rounded-full px-3 py-2 text-sm font-bold cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                disabled={isPending || isReordering || !canMoveDown}
+                onClick={onMoveDown}
+                aria-label={`Sposta "${artwork.title}" più in basso`}
+                title="Sposta giù"
+                className="gel-button-glass min-h-[44px] min-w-[44px] rounded-full px-3 py-2 text-sm font-bold cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                ↓
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             disabled={isPending}

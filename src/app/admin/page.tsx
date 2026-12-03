@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { getAllArtworksForAdmin } from "@/lib/artworks";
 import { requireAdminPageSession } from "@/lib/auth";
+import { getBlobStorageUsage } from "@/lib/blob-storage";
 import { getSiteSettingsForAdmin } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
@@ -15,11 +16,18 @@ export const metadata: Metadata = {
 
 async function AdminDashboardLoader() {
   await requireAdminPageSession();
-  const [artworks, siteSettings] = await Promise.all([
+  const [artworks, siteSettings, blobUsage] = await Promise.all([
     getAllArtworksForAdmin(),
     getSiteSettingsForAdmin(),
+    getBlobStorageUsage(),
   ]);
-  return <AdminDashboard artworks={artworks} siteSettings={siteSettings} />;
+  return (
+    <AdminDashboard
+      artworks={artworks}
+      siteSettings={siteSettings}
+      blobUsage={blobUsage}
+    />
+  );
 }
 
 export default function AdminPage() {
