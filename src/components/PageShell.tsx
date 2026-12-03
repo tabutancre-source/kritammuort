@@ -1,8 +1,7 @@
-import { Suspense, type ReactNode } from "react";
-import Link from "next/link";
-import { GlassNav } from "./GlassNav";
-import { BatIcon, MoonIcon, SparkleIcon, StrawberryIcon } from "./Icons";
-import { MOCK_SITE_SETTINGS } from "@/lib/mock-artworks";
+import type { ReactNode } from "react";
+import { SITE_CONFIG } from "@/lib/site";
+import { GlassNav, SITE_CONTAINER_CLASS } from "./GlassNav";
+import { BatIcon, SparkleIcon, StrawberryIcon } from "./Icons";
 
 const STARS = [
   { top: "7%", left: "11%", size: "w-2.5 h-2.5", delay: "0s" },
@@ -14,20 +13,6 @@ const STARS = [
   { top: "74%", left: "9%", size: "w-2.5 h-2.5", delay: "1.4s" },
   { top: "81%", left: "89%", size: "w-3 h-3", delay: "2.7s" },
 ] as const;
-
-function NavFallback() {
-  return (
-    <div className="flex justify-center pt-5 pb-1 px-4">
-      <Link
-        href="/"
-        className="glass-panel inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-cream font-display font-semibold"
-      >
-        <MoonIcon className="w-4 h-4 text-candy-pink" />
-        <span>{MOCK_SITE_SETTINGS.siteTitle}</span>
-      </Link>
-    </div>
-  );
-}
 
 export function PageShell({ children }: { children: ReactNode }) {
   return (
@@ -66,24 +51,28 @@ export function PageShell({ children }: { children: ReactNode }) {
         </span>
       </div>
 
-      <Suspense fallback={<NavFallback />}>
-        <GlassNav />
-      </Suspense>
+      <GlassNav />
 
       <main
         id="main-content"
-        className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-16 page-enter"
+        className={`relative z-10 flex-1 ${SITE_CONTAINER_CLASS} pt-6 pb-28 md:pb-16 page-enter`}
       >
         {children}
       </main>
 
-      <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 md:pb-10">
-        <div className="glass-panel rounded-full px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-cream">
+      <footer className={`relative z-10 ${SITE_CONTAINER_CLASS} pb-28 md:pb-10`}>
+        <div
+          className="glass-panel rounded-full px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-cream"
+          style={{
+            background:
+              "linear-gradient(160deg, rgba(30, 18, 54, 0.78) 0%, rgba(30, 18, 54, 0.88) 100%)",
+          }}
+        >
           <span className="inline-flex items-center gap-2 font-display font-medium">
-            <StrawberryIcon className="w-4 h-4" />
-            <span>{MOCK_SITE_SETTINGS.siteTitle}</span>
+            <StrawberryIcon className="w-4 h-4 shrink-0" />
+            <span>{SITE_CONFIG.name}</span>
           </span>
-          <span className="text-moon text-xs sm:text-sm">
+          <span className="text-cream/90 text-xs sm:text-sm">
             Disegnato a mano con Krita, un livello alla volta ✨
           </span>
         </div>

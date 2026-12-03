@@ -158,20 +158,18 @@ h4,
   transform: scale(0.98);
 }
 
-/* Transizione morbida di pagina (200ms) */
+/* Transizione morbida di pagina (200ms) senza nascondere il contenuto al primo frame */
 @keyframes pageFadeIn {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 .page-enter {
-  animation: pageFadeIn var(--page-transition) ease-out both;
+  animation: pageFadeIn var(--page-transition) ease-out;
 }
 
 /* Stelline sottili nel cielo crepuscolare */
