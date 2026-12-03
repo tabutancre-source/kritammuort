@@ -10,7 +10,7 @@ interface ArtCardProps {
 
 export function ArtCard({ artwork, priority = false }: ArtCardProps) {
   return (
-    <article className="glass-panel jelly-card group relative break-inside-avoid mb-[14px] p-2 sm:p-2.5 flex flex-col gap-2.5">
+    <article className="glass-panel jelly-card group relative break-inside-avoid mb-[14px] p-2 sm:p-2.5 flex flex-col gap-2.5 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-candy-pink has-[a:focus-visible]:outline-offset-3">
       <div
         className="relative overflow-hidden w-full"
         style={{
@@ -35,7 +35,6 @@ export function ArtCard({ artwork, priority = false }: ArtCardProps) {
           <HeartButton
             artworkId={artwork.id}
             artworkTitle={artwork.title}
-            initialCount={artwork.heartCount}
             compact
           />
         </div>
@@ -45,7 +44,7 @@ export function ArtCard({ artwork, priority = false }: ArtCardProps) {
         <h2 className="min-w-0 flex-1 font-display font-semibold text-sm sm:text-base lg:text-lg leading-snug text-cream">
           <Link
             href={`/opera/${artwork.slug}`}
-            className="after:absolute after:inset-0 after:rounded-[28px] hover:text-candy-pink transition-colors"
+            className="focus-visible:outline-none after:absolute after:inset-0 after:rounded-[28px] hover:text-candy-pink transition-colors"
           >
             {artwork.title}
           </Link>
@@ -55,7 +54,6 @@ export function ArtCard({ artwork, priority = false }: ArtCardProps) {
           <HeartButton
             artworkId={artwork.id}
             artworkTitle={artwork.title}
-            initialCount={artwork.heartCount}
             compact
           />
         </div>

@@ -1,5 +1,11 @@
 import { SITE_CONFIG } from "./site";
 
+/**
+ * Unico flag che identifica tutti i contenuti dimostrativi di questo modulo.
+ * In S03 la galleria leggerà le opere vere dal database Neon Postgres.
+ */
+export const isMock = true as const;
+
 export interface Artwork {
   id: string;
   slug: string;
@@ -15,7 +21,7 @@ export interface Artwork {
   width: number;
   height: number;
   sortOrder: number;
-  heartCount: number;
+  isMock?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -148,7 +154,6 @@ interface SeedItem {
   altText: string;
   tags: string[];
   madeOn: string;
-  heartCount: number;
   blurTint: string;
   spec: SceneSpec;
 }
@@ -164,7 +169,6 @@ const SEEDS: SeedItem[] = [
       "Illustrazione digitale crepuscolare con una grande falce di luna crema e una fragola rossa sospesa tra nuvole viola e rosa.",
     tags: ["luna", "fragole", "crepuscolo"],
     madeOn: "2026-11-28",
-    heartCount: 34,
     blurTint: "#6A3688",
     spec: {
       width: 800,
@@ -187,7 +191,6 @@ const SEEDS: SeedItem[] = [
       "Piccolo pipistrello stilizzato con occhietti rosa in volo davanti a una luna piena tra nuvole lilla e pesca.",
     tags: ["pipistrelli", "nuvole", "notturno"],
     madeOn: "2026-11-24",
-    heartCount: 41,
     blurTint: "#5B327E",
     spec: {
       width: 900,
@@ -210,7 +213,6 @@ const SEEDS: SeedItem[] = [
       "Tazza rosa fumante con vapori lilla e crema davanti a un orizzonte crepuscolare viola morbido.",
     tags: ["accoglienza", "studio-luce", "sera"],
     madeOn: "2026-11-19",
-    heartCount: 27,
     blurTint: "#74428E",
     spec: {
       width: 800,
@@ -233,7 +235,6 @@ const SEEDS: SeedItem[] = [
       "Finestra ad arco illuminata che incornicia una piccola falce di luna pesca e stelline color pastello.",
     tags: ["finestra", "stelle", "quiete"],
     madeOn: "2026-11-15",
-    heartCount: 52,
     blurTint: "#3B2468",
     spec: {
       width: 760,
@@ -256,7 +257,6 @@ const SEEDS: SeedItem[] = [
       "Cometa luminosa con coda rosa e crema che attraversa un cielo viola sopra colline morbide.",
     tags: ["cometa", "colline", "pastello"],
     madeOn: "2026-11-10",
-    heartCount: 19,
     blurTint: "#6B3884",
     spec: {
       width: 960,
@@ -279,7 +279,6 @@ const SEEDS: SeedItem[] = [
       "Falena notturna stilizzata dalle ali lilla e rosa pastello sospesa in un cielo crepuscolare.",
     tags: ["falena", "violetta", "personaggi"],
     madeOn: "2026-11-04",
-    heartCount: 38,
     blurTint: "#58307B",
     spec: {
       width: 800,
@@ -302,7 +301,6 @@ const SEEDS: SeedItem[] = [
       "Illustrazione con luna crescente e fragola brillante immersa in un tramonto pesca e lampone.",
     tags: ["fragole", "palette", "autunno"],
     madeOn: "2026-10-29",
-    heartCount: 23,
     blurTint: "#7D3E78",
     spec: {
       width: 840,
@@ -325,7 +323,6 @@ const SEEDS: SeedItem[] = [
       "Pipistrello tondo e amichevole in volo sotto una luna chiara su sfondo indaco e malva.",
     tags: ["pipistrelli", "bozzetto", "notturno"],
     madeOn: "2026-10-22",
-    heartCount: 45,
     blurTint: "#462870",
     spec: {
       width: 780,
@@ -348,7 +345,6 @@ const SEEDS: SeedItem[] = [
       "Tazza panciuta color pesca con vapore morbido su un cielo viola e rosa confetto.",
     tags: ["accoglienza", "merenda", "pastello"],
     madeOn: "2026-10-16",
-    heartCount: 31,
     blurTint: "#6E3E82",
     spec: {
       width: 920,
@@ -371,7 +367,6 @@ const SEEDS: SeedItem[] = [
       "Arco di finestra scura aperto su un cielo lilla intenso con luna crescente rosa e stelline.",
     tags: ["finestra", "luna", "studio-luce"],
     madeOn: "2026-10-09",
-    heartCount: 29,
     blurTint: "#4A2B76",
     spec: {
       width: 800,
@@ -394,7 +389,6 @@ const SEEDS: SeedItem[] = [
       "Stella cadente crema con scia lilla sopra profili di colline viola e bagliori color lampone.",
     tags: ["stelle", "desideri", "crepuscolo"],
     madeOn: "2026-10-03",
-    heartCount: 36,
     blurTint: "#5E327C",
     spec: {
       width: 820,
@@ -417,7 +411,6 @@ const SEEDS: SeedItem[] = [
       "Falena stilizzata dalle ali pesca e rosa traslucide su uno sfondo notte viola con stelline.",
     tags: ["falena", "caramella", "trasparenze"],
     madeOn: "2026-09-27",
-    heartCount: 49,
     blurTint: "#683986",
     spec: {
       width: 760,
@@ -449,7 +442,7 @@ export const MOCK_ARTWORKS: Artwork[] = SEEDS.map((seed, index) => {
     width: seed.spec.width,
     height: seed.spec.height,
     sortOrder: index + 1,
-    heartCount: seed.heartCount,
+    isMock,
     createdAt: `${seed.madeOn}T20:00:00.000Z`,
     updatedAt: `${seed.madeOn}T20:00:00.000Z`,
   };

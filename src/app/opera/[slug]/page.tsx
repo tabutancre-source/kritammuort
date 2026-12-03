@@ -123,7 +123,6 @@ export default async function OperaPage({ params }: OperaPageProps) {
               <HeartButton
                 artworkId={artwork.id}
                 artworkTitle={artwork.title}
-                initialCount={artwork.heartCount}
               />
               <ShareButton
                 title={artwork.title}
