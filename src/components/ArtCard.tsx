@@ -29,10 +29,20 @@ export function ArtCard({ artwork, priority = false }: ArtCardProps) {
           priority={priority}
           className="w-full h-full object-cover block transition-transform duration-300 group-hover:scale-[1.02]"
         />
+
+        {/* Su mobile il cuore galleggia nell'angolo dell'opera così il titolo ha tutta la larghezza */}
+        <div className="sm:hidden absolute bottom-2 right-2 z-10">
+          <HeartButton
+            artworkId={artwork.id}
+            artworkTitle={artwork.title}
+            initialCount={artwork.heartCount}
+            compact
+          />
+        </div>
       </div>
 
-      <div className="flex items-center justify-between gap-1.5 sm:gap-2 px-1 sm:px-1.5 pb-0.5">
-        <h2 className="min-w-0 flex-1 font-display font-semibold text-sm sm:text-base lg:text-lg leading-snug text-cream break-words">
+      <div className="flex items-center justify-between gap-2 px-1.5 pb-0.5">
+        <h2 className="min-w-0 flex-1 font-display font-semibold text-sm sm:text-base lg:text-lg leading-snug text-cream">
           <Link
             href={`/opera/${artwork.slug}`}
             className="after:absolute after:inset-0 after:rounded-[28px] hover:text-candy-pink transition-colors"
@@ -41,7 +51,7 @@ export function ArtCard({ artwork, priority = false }: ArtCardProps) {
           </Link>
         </h2>
 
-        <div className="relative z-10 shrink-0">
+        <div className="hidden sm:block relative z-10 shrink-0">
           <HeartButton
             artworkId={artwork.id}
             artworkTitle={artwork.title}

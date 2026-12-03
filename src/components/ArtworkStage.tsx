@@ -110,21 +110,19 @@ export function ArtworkStage({
       </div>
 
       {/* Controlli di navigazione tra opere sempre comodi su mobile e desktop */}
-      <div className="flex items-center justify-between gap-2 px-1">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-0.5">
         <Link
           href={`/opera/${prev.slug}`}
           aria-label={`Opera precedente: ${prev.title}`}
-          className="gel-button-glass inline-flex items-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-sm font-semibold"
+          className="gel-button-glass min-w-0 justify-self-start max-w-full inline-flex items-center gap-1.5 sm:gap-2 rounded-full min-h-[44px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold"
         >
-          <ArrowLeftIcon className="w-4 h-4 text-candy-lilac" />
-          <span className="truncate max-w-[115px] sm:max-w-[180px]">
-            {prev.title}
-          </span>
+          <ArrowLeftIcon className="w-4 h-4 shrink-0 text-candy-lilac" />
+          <span className="truncate">{prev.title}</span>
         </Link>
 
         <span
           aria-label={`Opera ${index + 1} di ${total}`}
-          className="text-xs sm:text-sm text-moon font-semibold tabular-nums shrink-0"
+          className="text-xs sm:text-sm text-moon font-semibold tabular-nums px-1"
         >
           {index + 1} / {total}
         </span>
@@ -132,12 +130,10 @@ export function ArtworkStage({
         <Link
           href={`/opera/${next.slug}`}
           aria-label={`Opera successiva: ${next.title}`}
-          className="gel-button-glass inline-flex items-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-sm font-semibold"
+          className="gel-button-glass min-w-0 justify-self-end max-w-full inline-flex items-center gap-1.5 sm:gap-2 rounded-full min-h-[44px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold"
         >
-          <span className="truncate max-w-[115px] sm:max-w-[180px]">
-            {next.title}
-          </span>
-          <ArrowRightIcon className="w-4 h-4 text-candy-lilac" />
+          <span className="truncate">{next.title}</span>
+          <ArrowRightIcon className="w-4 h-4 shrink-0 text-candy-lilac" />
         </Link>
       </div>
 

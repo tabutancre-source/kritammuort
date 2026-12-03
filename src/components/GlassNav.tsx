@@ -85,7 +85,15 @@ export function GlassNav({ activeFallback }: { activeFallback?: string } = {}) {
 
       <nav
         aria-label="Navigazione mobile"
-        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-full p-1.5 flex items-center gap-1.5 shadow-2xl"
+        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 rounded-full p-1.5 flex items-center gap-1.5 border border-white/28 shadow-2xl"
+        style={{
+          background:
+            "linear-gradient(160deg, rgba(59, 36, 104, 0.86) 0%, rgba(30, 18, 54, 0.92) 100%)",
+          backdropFilter: "blur(24px) saturate(150%)",
+          WebkitBackdropFilter: "blur(24px) saturate(150%)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 36px -8px rgba(10, 4, 20, 0.78)",
+        }}
       >
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActivePath(pathname, href);
