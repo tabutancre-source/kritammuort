@@ -1,6 +1,3 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import type { Artwork } from "@/lib/mock-artworks";
 import { ArtCard } from "./ArtCard";
 import { MoonIcon, StrawberryIcon } from "./Icons";
@@ -20,7 +17,7 @@ export function EmptyGalleryState() {
           🍓
         </span>
       </p>
-      <p className="text-moon text-sm sm:text-base max-w-sm leading-relaxed">
+      <p className="text-cream/90 text-sm sm:text-base max-w-sm leading-relaxed">
         I pennelli si stanno scaldando: torna a fare un giro tra poco per
         scoprire i primi colori.
       </p>
@@ -28,27 +25,8 @@ export function EmptyGalleryState() {
   );
 }
 
-function subscribeLocation(callback: () => void) {
-  window.addEventListener("popstate", callback);
-  return () => window.removeEventListener("popstate", callback);
-}
-
-function getEmptyParamSnapshot(): boolean {
-  return new URLSearchParams(window.location.search).get("empty") === "1";
-}
-
-function getServerEmptySnapshot(): boolean {
-  return false;
-}
-
 export function GalleryGrid({ artworks }: { artworks: Artwork[] }) {
-  const forceEmpty = useSyncExternalStore(
-    subscribeLocation,
-    getEmptyParamSnapshot,
-    getServerEmptySnapshot
-  );
-
-  if (forceEmpty || artworks.length === 0) {
+  if (artworks.length === 0) {
     return <EmptyGalleryState />;
   }
 
@@ -64,9 +42,11 @@ export function GalleryGrid({ artworks }: { artworks: Artwork[] }) {
         ))}
       </div>
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-moon text-sm">
-        <StrawberryIcon className="w-4 h-4" />
-        <span>Tocca un disegno per guardarlo da vicino</span>
+      <div className="mt-8 flex justify-center">
+        <p className="inline-flex items-center gap-2 rounded-full bg-bg-deep/75 border border-white/20 px-4 py-1.5 text-cream text-xs sm:text-sm font-medium shadow-md">
+          <StrawberryIcon className="w-4 h-4 shrink-0" />
+          <span>Scegli un disegno per guardarlo da vicino</span>
+        </p>
       </div>
     </section>
   );
