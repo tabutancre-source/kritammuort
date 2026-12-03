@@ -113,7 +113,7 @@ export default async function OperaPage({ params }: OperaPageProps) {
                 {artwork.title}
               </h1>
               {formattedDate && (
-                <p className="text-sm text-moon">
+                <p className="text-sm text-cream/90">
                   Disegnato il {formattedDate}
                 </p>
               )}
@@ -146,7 +146,7 @@ export default async function OperaPage({ params }: OperaPageProps) {
               {artwork.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold bg-bg-deep/65 text-candy-lilac border border-white/15"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold bg-bg-deep/80 text-candy-lilac border border-white/15"
                 >
                   <SparkleIcon className="w-3 h-3 text-candy-pink" />
                   <span>#{tag}</span>

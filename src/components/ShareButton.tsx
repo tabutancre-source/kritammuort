@@ -62,23 +62,27 @@ export function ShareButton({ title, text, slugPath }: ShareButtonProps) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleShare}
-      aria-live="polite"
-      className="gel-button-glass inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-5 py-2.5 text-base font-semibold cursor-pointer select-none"
-    >
-      {copied ? (
-        <>
-          <CheckIcon className="w-5 h-5 text-candy-pink" />
-          <span>Link copiato! ✨</span>
-        </>
-      ) : (
-        <>
-          <ShareIcon className="w-5 h-5 text-candy-lilac" />
-          <span>Condividi</span>
-        </>
-      )}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleShare}
+        className="gel-button-glass inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-5 py-2.5 text-base font-semibold cursor-pointer select-none"
+      >
+        {copied ? (
+          <>
+            <CheckIcon className="w-5 h-5 text-candy-pink" />
+            <span>Link copiato! ✨</span>
+          </>
+        ) : (
+          <>
+            <ShareIcon className="w-5 h-5 text-candy-lilac" />
+            <span>Condividi</span>
+          </>
+        )}
+      </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "Link copiato!" : ""}
+      </span>
+    </>
   );
 }

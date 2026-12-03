@@ -10,7 +10,7 @@ export default function NotFound() {
           <BatIcon className="w-9 h-6" />
         </div>
 
-        <p className="text-xs font-bold uppercase tracking-widest text-candy-pink">
+        <p className="rounded-full bg-bg-deep/75 border border-white/20 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-candy-pink">
           Errore 404
         </p>
 
@@ -18,7 +18,7 @@ export default function NotFound() {
           Questa nuvola si è spostata…
         </h1>
 
-        <p className="text-moon text-base leading-relaxed">
+        <p className="text-cream/90 text-base leading-relaxed">
           La pagina o il disegno che stavi cercando non è qui, ma nella galleria
           c&apos;è sempre una luce accesa ad aspettarti.
         </p>

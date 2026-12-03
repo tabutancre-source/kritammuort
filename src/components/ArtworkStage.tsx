@@ -27,9 +27,13 @@ export function ArtworkStage({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+        return;
+      }
       if (
         event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement
+        event.target instanceof HTMLTextAreaElement ||
+        (event.target instanceof HTMLElement && event.target.isContentEditable)
       ) {
         return;
       }
@@ -55,8 +59,8 @@ export function ArtworkStage({
     const dy = touch.clientY - touchStartRef.current.y;
     touchStartRef.current = null;
 
-    // Gesto swipe orizzontale morbido senza interferire con lo scroll verticale
-    if (Math.abs(dx) > 48 && Math.abs(dy) < 64) {
+    // Gesto swipe nettamente orizzontale, senza mai bloccare lo scroll verticale
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.6) {
       if (dx > 0) {
         router.push(`/opera/${prev.slug}`);
       } else {
@@ -70,7 +74,7 @@ export function ArtworkStage({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="glass-panel rounded-[28px] p-3 sm:p-4 relative select-none"
+        className="glass-panel rounded-[28px] p-3 sm:p-4 relative select-none touch-pan-y"
       >
         <div
           className="relative overflow-hidden mx-auto flex items-center justify-center max-h-[72dvh]"
@@ -122,7 +126,7 @@ export function ArtworkStage({
 
         <span
           aria-label={`Opera ${index + 1} di ${total}`}
-          className="text-xs sm:text-sm text-moon font-semibold tabular-nums px-1"
+          className="rounded-full bg-bg-deep/75 border border-white/20 px-3 py-1 text-xs sm:text-sm text-cream font-semibold tabular-nums shadow-sm"
         >
           {index + 1} / {total}
         </span>
@@ -137,9 +141,11 @@ export function ArtworkStage({
         </Link>
       </div>
 
-      <p className="sm:hidden text-center text-xs text-moon">
-        Scorri a destra o a sinistra sull&apos;immagine per cambiare opera
-      </p>
+      <div className="sm:hidden flex justify-center">
+        <p className="rounded-full bg-bg-deep/75 border border-white/20 px-3.5 py-1 text-center text-xs text-cream/95">
+          Scorri a destra o a sinistra sull&apos;immagine per cambiare opera
+        </p>
+      </div>
     </div>
   );
 }
